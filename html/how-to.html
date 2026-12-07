@@ -20,55 +20,73 @@
   <!-- 日本語フォントは先に読み始める（サイト内に置いた軽いフォント。css/base/fonts.css） -->
   <link rel="preload" href="../assets/fonts/shippori-mincho-500.woff2?v=2026111709" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/zen-kaku-gothic-new-400.woff2?v=2026111709" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/style.css?v=2026112301">
-  <link rel="stylesheet" href="../css/pages/top.css?v=2026112301">
-  <script src="../js/data/site.js?v=2026112301" defer></script>
-  <script src="../js/data/products.js?v=2026112301" defer></script>
-  <script src="../js/modules/utils.js?v=2026112301" defer></script>
-  <script src="../js/modules/header.js?v=2026112301" defer></script>
-  <script src="../js/modules/product.js?v=2026112301" defer></script>
-  <script src="../js/modules/cart.js?v=2026112301" defer></script>
-  <script src="../js/modules/marquee.js?v=2026112301" defer></script>
-  <script src="../js/modules/form.js?v=2026112301" defer></script>
-  <script src="../js/modules/sparkle.js?v=2026112301" defer></script>
-  <script src="../js/modules/animation.js?v=2026112301" defer></script>
-  <script src="../js/main.js?v=2026112301" defer></script>
+  <link rel="stylesheet" href="../css/style.css?v=2026120638">
+  <link rel="stylesheet" href="../css/pages/top.css?v=2026120638">
+  <script src="../js/data/site.js?v=2026120638" defer></script>
+  <script src="../js/data/products.js?v=2026120638" defer></script>
+  <script src="../js/modules/utils.js?v=2026120638" defer></script>
+  <script src="../js/modules/header.js?v=2026120638" defer></script>
+  <script src="../js/modules/product.js?v=2026120638" defer></script>
+  <script src="../js/modules/cart.js?v=2026120638" defer></script>
+  <script src="../js/modules/marquee.js?v=2026120638" defer></script>
+  <script src="../js/modules/form.js?v=2026120638" defer></script>
+  <script src="../js/modules/sparkle.js?v=2026120638" defer></script>
+  <script src="../js/modules/animation.js?v=2026120638" defer></script>
+  <script src="../js/main.js?v=2026120638" defer></script>
 </head>
 <body data-root="../">
   <a class="visually-hidden" href="#main">本文へ移動</a>
-  <div data-include="header"></div>
-  <section class="page-hero">
+  <!-- header:start（tools/partials.js で書き込み。直接編集しない） -->
+  <header class="site-header"><div class="site-header__inner"><a class="site-header__logo" href="../index.html" aria-label="HANAMORI トップへ">HANAMORI<small>花と森のバスケア</small></a><nav class="site-nav" aria-label="メインメニュー"><ul class="site-nav__list" role="list"><li><a href="../html/concept.html"><span class="sparkle" data-sparkle>ブランドについて</span></a></li><li><a href="../html/how-to.html" aria-current="page"><span class="sparkle" data-sparkle>バスタイムの過ごし方</span></a></li><li><a href="../html/ingredients.html"><span class="sparkle" data-sparkle>成分とこだわり</span></a></li><li><a href="../html/products/index.html"><span class="sparkle" data-sparkle>商品一覧</span></a></li><li><a href="../html/faq.html"><span class="sparkle" data-sparkle>よくある質問</span></a></li><li><a href="../html/products/trial-set.html"><span class="sparkle" data-sparkle>お試しセット</span></a></li></ul></nav><div class="site-header__tools"><a class="icon-button" href="../html/cart.html" aria-label="カートを見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 7h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="cart-count" data-cart-count data-count="0">0</span></a><button class="icon-button menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="drawer"><span></span></button></div></div></header><div class="drawer" id="drawer" aria-hidden="true"><ul class="drawer__list" role="list"><li><a href="../html/concept.html"><span class="en">About</span>ブランドについて</a></li><li><a href="../html/how-to.html" aria-current="page"><span class="en">Ritual</span>バスタイムの過ごし方</a></li><li><a href="../html/ingredients.html"><span class="en">Ingredients</span>成分とこだわり</a></li><li><a href="../html/products/index.html"><span class="en">Products</span>商品一覧</a></li><li><a href="../html/faq.html"><span class="en">FAQ</span>よくある質問</a></li><li><a href="../html/products/trial-set.html"><span class="en">Trial Set</span>お試しセット</a></li><li><a href="../html/contact.html"><span class="en">Contact</span>お問い合わせ</a></li></ul><div class="sns-links"><a href="https://www.instagram.com/hanamori_official_demo/" target="_blank" rel="noopener" aria-label="Instagram（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg></a><a href="https://x.com/hanamori_demo" target="_blank" rel="noopener" aria-label="X（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a></div></div>
+  <!-- header:end -->
+  <!-- 見出し帯は小さく（ページの名前と道順だけ）。大きな見出しは、すぐ下の「香りで変わる、今夜の20分」の1つだけにする -->
+  <section class="page-hero page-hero--compact">
     <div class="light-particles" data-particles="10" aria-hidden="true"></div>
     <span class="en">Bath Ritual</span>
     <h1>バスタイムの過ごし方</h1>
-    <p>香りとともに、20分の深呼吸を。</p>
     <nav aria-label="パンくずリスト"><ol class="breadcrumb" role="list"><li><a href="../index.html">トップ</a></li><li aria-current="page">バスタイムの過ごし方</li></ol></nav>
   </section>
   <main id="main">
-    <section class="section">
+    <!-- 香りで変わる、今夜の20分（興味）：ページの最初に香りを選んでもらう。押すと、その夜のおすすめの過ごし方が出て、香りの写真が背景に広がる。
+         選んだ香りの名前と素材は、下の20分の手順の言葉にも入る（[data-scene-name]・[data-scene-notes]）。
+         ページの外へは飛ばさない（次に読む「成分とこだわり」への流れを切らない）。描くのは product.js の renderScentScenes -->
+    <section class="section scenes-section" aria-labelledby="scenes-title">
+      <div class="container container--narrow">
+        <div class="section-title reveal">
+          <span class="en">Scent &amp; Scene</span>
+          <h2 id="scenes-title">香りで変わる<br>今夜の20分</h2>
+          <p>香りを選ぶと、その夜のおすすめの過ごし方が見られます。</p>
+        </div>
+        <div class="reveal" data-scent-scenes></div>
+      </div>
+    </section>
+    <!-- 20分の手順：0分・2分・15分・18分の時刻を細い線でつなぐ（top.css の .ritual-line）。
+         手順の言葉には、上で選んだ香りの名前と素材が入る。JS が動かないときは「お好きな香り」「花と森」のまま。
+         スマホは手順のあとに動画、PC は左に動画・右に手順 -->
+    <section class="section" aria-labelledby="ritual-steps-title">
       <div class="container">
-        <div class="grid grid--2" style="align-items:center">
+        <!-- 上の欄の続きなので、大きな見出しにはしない（ページの大きな見出しは「香りで変わる、今夜の20分」の1つだけ） -->
+        <h2 class="ritual-steps__title reveal" id="ritual-steps-title"><span class="ritual-steps__en">20 min</span><span class="ritual-steps__main"><span data-scene-name>お好きな香り</span> で過ごす20分</span></h2>
+        <div class="grid grid--2 ritual-steps" style="align-items:center">
           <!-- 音のない短い動画をくり返し再生する。動きを減らす設定の人には止めた1枚目（poster）だけを見せる（js/modules/animation.js） -->
           <div class="ritual-video reveal">
             <video class="ritual-video__media" src="../assets/videos/how-to-shower-portrait.mp4" poster="../assets/images/how-to/shower-poster-portrait.webp" width="540" height="720" muted loop playsinline preload="none" data-autoplay-video aria-label="シャワーを浴びながら深呼吸する女性の動画（仮素材）"></video>
           </div>
-          <ol class="stack" role="list">
-            <li class="feature-card reveal" style="text-align:left"><p class="feature-card__num">01</p><h3>お湯をはり、入浴剤を1包</h3><p>家庭用の浴槽（約180L）に1包（40g）を入れ、よくかき混ぜます。</p></li>
-            <li class="feature-card reveal" style="text-align:left"><p class="feature-card__num">02</p><h3>ぬるめのお湯で10〜15分</h3><p>38〜40℃のお湯に肩までつかり、ゆっくり呼吸を。スマートフォンは脱衣所に置いておくのがおすすめです。</p></li>
-            <li class="feature-card reveal" style="text-align:left"><p class="feature-card__num">03</p><h3>シャンプーで頭皮をほぐす</h3><p>指の腹で頭皮をやさしくマッサージするように。泡立ちとともに香りが広がります。</p></li>
-            <li class="feature-card reveal" style="text-align:left"><p class="feature-card__num">04</p><h3>トリートメントをなじませる</h3><p>毛先を中心になじませ、1〜3分おいてからすすぎます。湯船につかりながら待つのも心地よい時間です。</p></li>
+          <ol class="ritual-line" role="list" data-scene-steps>
+            <li class="ritual-line__item reveal"><p class="ritual-line__time">0分</p><h3>お湯をはり、<span data-scene-name>お好きな香り</span>を1包</h3><p>家庭用の浴槽（約180L）に1包（40g）を入れ、よくかき混ぜます。<span data-scene-notes>花と森</span>の香りが、湯気といっしょに広がります。</p></li>
+            <li class="ritual-line__item reveal"><p class="ritual-line__time">2分</p><h3>ぬるめのお湯で10〜15分</h3><p>38〜40℃のお湯に肩までつかり、<span data-scene-name>お好きな香り</span>の湯気の中でゆっくり呼吸を。スマートフォンは脱衣所に置いておくのがおすすめです。</p></li>
+            <li class="ritual-line__item reveal"><p class="ritual-line__time">15分</p><h3>シャンプーで頭皮をほぐす</h3><p>指の腹で頭皮をやさしくマッサージするように。泡立ちとともに、<span data-scene-name>お好きな香り</span>の香りが広がります。</p></li>
+            <li class="ritual-line__item reveal"><p class="ritual-line__time">18分</p><h3>トリートメントをなじませる</h3><p>毛先を中心になじませ、1〜3分おいてからすすぎます。湯船につかりながら待つのも心地よい時間です。</p></li>
           </ol>
         </div>
       </div>
     </section>
-    <section class="section section--tint">
-      <div class="container">
-        <div class="section-title reveal"><span class="en">Tonight's Mood</span><h2>今夜は<br>どんな気分？</h2></div>
-        <div data-scent-list></div>
-        <p class="mood-more reveal">決められない夜は、<a class="text-link" href="products/trial-set.html"><span class="sparkle" data-sparkle>5つ全部を試せるお試しセットへ</span></a></p>
-      </div>
-    </section>
   </main>
-  <div data-include="footer"></div>
+  <!-- next:start（tools/partials.js で書き込み。直接編集しない） -->
+  <nav class="next-read reveal" aria-label="次に読むページ"><a class="next-read__link" href="../html/ingredients.html"><span class="next-read__media"><img src="../assets/images/story/botanical-tone.webp" alt="" width="560" height="560" loading="lazy" decoding="async"></span><span class="next-read__card"><span class="next-read__step"><span class="next-read__label">Next</span><span class="next-read__dots" aria-hidden="true"><i class="is-done"></i><i class="is-done"></i><i class="is-next"></i><i></i><i></i><i></i></span><span class="next-read__count" aria-hidden="true">3 / 6</span><span class="visually-hidden">（全6ページ中3ページ目）</span></span><span class="next-read__en">Ingredients</span><span class="next-read__title">成分とこだわり</span><span class="next-read__lead">その心地よさを、成分と香りの選び方から。</span></span><span class="next-read__arrow" aria-hidden="true"></span></a></nav>
+  <!-- next:end -->
+  <!-- footer:start（tools/partials.js で書き込み。直接編集しない） -->
+  <footer class="site-footer"><div class="site-footer__inner"><div><p class="site-footer__logo">HANAMORI</p><p class="site-footer__lead">1日の終わりに、花と森の香りを。</p><div style="margin-top:1.5rem"><div class="sns-links"><a href="https://www.instagram.com/hanamori_official_demo/" target="_blank" rel="noopener" aria-label="Instagram（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg></a><a href="https://x.com/hanamori_demo" target="_blank" rel="noopener" aria-label="X（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a></div></div></div><nav aria-label="フッターメニュー"><ul class="site-footer__nav" role="list"><li><a href="../index.html">トップ</a></li><li><a href="../html/concept.html">ブランドについて</a></li><li><a href="../html/how-to.html">バスタイムの過ごし方</a></li><li><a href="../html/ingredients.html">成分とこだわり</a></li><li><a href="../html/products/index.html">商品一覧</a></li><li><a href="../html/faq.html">よくある質問</a></li><li><a href="../html/products/trial-set.html">お試しセット</a></li><li><a href="../html/contact.html">お問い合わせ</a></li><li><a href="../html/company.html">会社概要</a></li><li><a href="../html/legal.html">特定商取引法に基づく表記</a></li><li><a href="../html/privacy.html">プライバシーポリシー</a></li><li><a href="../html/terms.html">利用規約</a></li></ul></nav></div><p class="site-footer__top"><a href="#">ページの先頭へ<span aria-hidden="true">↑</span></a></p><p class="site-footer__bottom">このサイトはポートフォリオ用に制作した架空ブランドのデモサイトです。実在の商品・販売はありません。<br>&copy; HANAMORI (Portfolio Demo)</p></footer>
+  <!-- footer:end -->
 </body>
 </html>

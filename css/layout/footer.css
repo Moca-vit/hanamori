@@ -4,6 +4,8 @@
   background: var(--color-button);
   color: var(--color-sub);
   overflow: hidden;
+  /* 上端のゴールドの線：すぐ上にモスグリーンのボタンがあっても、緑どうしが溶け合わないように区切る */
+  border-top: 3px solid color-mix(in srgb, var(--color-gold) 80%, transparent);
 }
 .site-footer__inner {
   display: grid;
@@ -25,6 +27,13 @@
 }
 .site-footer__nav a { opacity: 0.85; transition: opacity 0.3s; }
 .site-footer__nav a:hover { opacity: 1; }
+/* ページの先頭へ：浮かぶボタンにはせず、フッターの中に控えめに */
+.site-footer__top { max-width: var(--container); margin: var(--space-lg) auto 0; text-align: right; font-size: var(--fs-xs); letter-spacing: 0.16em; }
+.site-footer__top a { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.6em 0; color: inherit; opacity: 0.85; transition: opacity 0.3s; }
+.site-footer__top a:hover { opacity: 1; }
+.site-footer__top span { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border: 1px solid currentColor; border-radius: 50%; transition: translate 0.4s var(--ease-soft); }
+.site-footer__top a:hover span { translate: 0 -3px; }
+.site-footer__top + .site-footer__bottom { margin-top: var(--space-sm); }
 .site-footer__bottom {
   max-width: var(--container);
   margin: var(--space-lg) auto 0;

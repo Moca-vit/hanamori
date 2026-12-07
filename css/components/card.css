@@ -42,6 +42,20 @@
 .product-card__price { margin-top: auto; padding-top: var(--space-sm); border-top: 1px solid var(--color-line-soft); font-size: var(--fs-sm); }
 .product-card__notes { margin-bottom: var(--space-sm); }
 
+/* スマホで2列に並べる商品カード（トップの商品ラインナップと商品一覧。product.js が .grid--sp2 を付ける）
+   1列だと縦に長くなるので、2つずつ並べる。カードが狭くなる分、余白と文字を小さくする */
+@media (max-width: 639px) {
+  .grid--sp2 { grid-template-columns: repeat(2, 1fr); gap: var(--space-sm); }
+  .grid--sp2 .product-card__body { gap: 0.3em; padding: var(--space-sm) 0.9rem 1rem; }
+  .grid--sp2 .product-card__series { font-size: var(--fs-sm); }
+  .grid--sp2 .product-card__notes { margin-bottom: 0.4em; font-size: 0.6875rem; line-height: 1.6; }
+  .grid--sp2 .product-card__price { padding-top: 0.5em; font-size: var(--fs-xs); }
+  .grid--sp2 .product-card__price small { display: block; }   /* 「（税込）／各1本」は価格の下の行へ */
+}
+/* トップの商品ラインナップ（4種類）：スマホ・タブレットは2列、PC は4列 */
+.lineup-grid { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 960px) { .lineup-grid { grid-template-columns: repeat(4, 1fr); } }
+
 .badge {
   display: inline-block;
   padding: 0.15em 0.9em;

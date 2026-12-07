@@ -20,22 +20,24 @@
   <!-- 日本語フォントは先に読み始める（サイト内に置いた軽いフォント。css/base/fonts.css） -->
   <link rel="preload" href="../assets/fonts/shippori-mincho-500.woff2?v=2026111709" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/zen-kaku-gothic-new-400.woff2?v=2026111709" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/style.css?v=2026112301">
-  <script src="../js/data/site.js?v=2026112301" defer></script>
-  <script src="../js/data/products.js?v=2026112301" defer></script>
-  <script src="../js/modules/utils.js?v=2026112301" defer></script>
-  <script src="../js/modules/header.js?v=2026112301" defer></script>
-  <script src="../js/modules/product.js?v=2026112301" defer></script>
-  <script src="../js/modules/cart.js?v=2026112301" defer></script>
-  <script src="../js/modules/marquee.js?v=2026112301" defer></script>
-  <script src="../js/modules/form.js?v=2026112301" defer></script>
-  <script src="../js/modules/sparkle.js?v=2026112301" defer></script>
-  <script src="../js/modules/animation.js?v=2026112301" defer></script>
-  <script src="../js/main.js?v=2026112301" defer></script>
+  <link rel="stylesheet" href="../css/style.css?v=2026120638">
+  <script src="../js/data/site.js?v=2026120638" defer></script>
+  <script src="../js/data/products.js?v=2026120638" defer></script>
+  <script src="../js/modules/utils.js?v=2026120638" defer></script>
+  <script src="../js/modules/header.js?v=2026120638" defer></script>
+  <script src="../js/modules/product.js?v=2026120638" defer></script>
+  <script src="../js/modules/cart.js?v=2026120638" defer></script>
+  <script src="../js/modules/marquee.js?v=2026120638" defer></script>
+  <script src="../js/modules/form.js?v=2026120638" defer></script>
+  <script src="../js/modules/sparkle.js?v=2026120638" defer></script>
+  <script src="../js/modules/animation.js?v=2026120638" defer></script>
+  <script src="../js/main.js?v=2026120638" defer></script>
 </head>
 <body data-root="../">
   <a class="visually-hidden" href="#main">本文へ移動</a>
-  <div data-include="header"></div>
+  <!-- header:start（tools/partials.js で書き込み。直接編集しない） -->
+  <header class="site-header"><div class="site-header__inner"><a class="site-header__logo" href="../index.html" aria-label="HANAMORI トップへ">HANAMORI<small>花と森のバスケア</small></a><nav class="site-nav" aria-label="メインメニュー"><ul class="site-nav__list" role="list"><li><a href="../html/concept.html"><span class="sparkle" data-sparkle>ブランドについて</span></a></li><li><a href="../html/how-to.html"><span class="sparkle" data-sparkle>バスタイムの過ごし方</span></a></li><li><a href="../html/ingredients.html"><span class="sparkle" data-sparkle>成分とこだわり</span></a></li><li><a href="../html/products/index.html"><span class="sparkle" data-sparkle>商品一覧</span></a></li><li><a href="../html/faq.html"><span class="sparkle" data-sparkle>よくある質問</span></a></li><li><a href="../html/products/trial-set.html"><span class="sparkle" data-sparkle>お試しセット</span></a></li></ul></nav><div class="site-header__tools"><a class="icon-button" href="../html/cart.html" aria-label="カートを見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 7h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="cart-count" data-cart-count data-count="0">0</span></a><button class="icon-button menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="drawer"><span></span></button></div></div></header><div class="drawer" id="drawer" aria-hidden="true"><ul class="drawer__list" role="list"><li><a href="../html/concept.html"><span class="en">About</span>ブランドについて</a></li><li><a href="../html/how-to.html"><span class="en">Ritual</span>バスタイムの過ごし方</a></li><li><a href="../html/ingredients.html"><span class="en">Ingredients</span>成分とこだわり</a></li><li><a href="../html/products/index.html"><span class="en">Products</span>商品一覧</a></li><li><a href="../html/faq.html"><span class="en">FAQ</span>よくある質問</a></li><li><a href="../html/products/trial-set.html"><span class="en">Trial Set</span>お試しセット</a></li><li><a href="../html/contact.html"><span class="en">Contact</span>お問い合わせ</a></li></ul><div class="sns-links"><a href="https://www.instagram.com/hanamori_official_demo/" target="_blank" rel="noopener" aria-label="Instagram（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg></a><a href="https://x.com/hanamori_demo" target="_blank" rel="noopener" aria-label="X（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a></div></div>
+  <!-- header:end -->
   <section class="page-hero">
     <div class="light-particles" data-particles="10" aria-hidden="true"></div>
     <span class="en">Legal</span>
@@ -50,6 +52,8 @@
       </div>
     </section>
   </main>
-  <div data-include="footer"></div>
+  <!-- footer:start（tools/partials.js で書き込み。直接編集しない） -->
+  <footer class="site-footer"><div class="site-footer__inner"><div><p class="site-footer__logo">HANAMORI</p><p class="site-footer__lead">1日の終わりに、花と森の香りを。</p><div style="margin-top:1.5rem"><div class="sns-links"><a href="https://www.instagram.com/hanamori_official_demo/" target="_blank" rel="noopener" aria-label="Instagram（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg></a><a href="https://x.com/hanamori_demo" target="_blank" rel="noopener" aria-label="X（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a></div></div></div><nav aria-label="フッターメニュー"><ul class="site-footer__nav" role="list"><li><a href="../index.html">トップ</a></li><li><a href="../html/concept.html">ブランドについて</a></li><li><a href="../html/how-to.html">バスタイムの過ごし方</a></li><li><a href="../html/ingredients.html">成分とこだわり</a></li><li><a href="../html/products/index.html">商品一覧</a></li><li><a href="../html/faq.html">よくある質問</a></li><li><a href="../html/products/trial-set.html">お試しセット</a></li><li><a href="../html/contact.html">お問い合わせ</a></li><li><a href="../html/company.html">会社概要</a></li><li><a href="../html/legal.html">特定商取引法に基づく表記</a></li><li><a href="../html/privacy.html">プライバシーポリシー</a></li><li><a href="../html/terms.html">利用規約</a></li></ul></nav></div><p class="site-footer__top"><a href="#">ページの先頭へ<span aria-hidden="true">↑</span></a></p><p class="site-footer__bottom">このサイトはポートフォリオ用に制作した架空ブランドのデモサイトです。実在の商品・販売はありません。<br>&copy; HANAMORI (Portfolio Demo)</p></footer>
+  <!-- footer:end -->
 </body>
 </html>

@@ -26,10 +26,23 @@
 .hero__bg::after {
   content: "";
   position: absolute; inset: 0;
-  /* 写真の上にアイボリーを薄く重ね、見出しと本文を読みやすくする */
+  /* アイボリーのヴェールは、文字の後ろだけに重ねる（以前は写真全体に 50〜60% かけていて、森が白く透けていた）。
+     スマホ：コピーのある上の方だけ濃く、商品が立つ森の床はそのまま見せる。下端だけ次のセクションの色へ溶かす */
   background:
-    linear-gradient(90deg, rgba(246, 242, 234, 0.6) 0%, rgba(246, 242, 234, 0) 60%),
-    linear-gradient(180deg, rgba(246, 242, 234, 0.6) 0%, rgba(246, 242, 234, 0.5) 50%, var(--color-sub) 100%);
+    linear-gradient(180deg,
+      rgba(246, 242, 234, 0.62) 0%,
+      rgba(246, 242, 234, 0.5) 30%,
+      rgba(246, 242, 234, 0.08) 52%,
+      rgba(246, 242, 234, 0) 78%,
+      var(--color-sub) 100%);
+}
+/* PC：コピーは左側なので、ヴェールも左から。右側（光の差す森）はほぼそのまま */
+@media (min-width: 960px) {
+  .hero__bg::after {
+    background:
+      linear-gradient(90deg, rgba(246, 242, 234, 0.72) 0%, rgba(246, 242, 234, 0.45) 32%, rgba(246, 242, 234, 0) 56%),
+      linear-gradient(180deg, rgba(246, 242, 234, 0.25) 0%, rgba(246, 242, 234, 0) 22%, rgba(246, 242, 234, 0) 80%, var(--color-sub) 100%);
+  }
 }
 
 .hero__inner {
@@ -50,7 +63,10 @@
   font-weight: 500;               /* 明朝は 500 だけ読み込む（フォントを軽くするため） */
   line-height: 1.6;
   letter-spacing: 0.14em;
+  white-space: nowrap;            /* 1文字ずつに分けても、1行の途中で折り返さない（「花と森に／ほどける夜。」の2行のまま） */
 }
+/* 1文字ずつに分ける前（JS が動く前の一瞬）は隠す。分けたあと（.is-split）に1文字ずつ浮かぶ。JS が動かないときはそのまま見せる */
+.js .hero__catch[data-split]:not(.is-split) { visibility: hidden; }
 /* 1文字ずつ ふわっと（JS で span に分割） */
 .hero__catch .char {
   display: inline-block;
@@ -67,7 +83,6 @@
   opacity: 0;
   transition: opacity 1.6s var(--ease-soft) 1.4s;
 }
-.hero__note { margin-top: var(--space-sm); opacity: 0; transition: opacity 1.2s var(--ease-soft) 2.8s; }
 /* 何のブランドかを最初に一言で（キャッチの上に小さく） */
 .hero__label {
   margin-bottom: var(--space-sm);
@@ -77,7 +92,7 @@
   opacity: 0;
   transition: opacity 1.6s var(--ease-soft) 0.2s;
 }
-/* キャッチと添える一文は1つのまとまりなので近く、ボタンは次の行動なので離す */
+/* キャッチと添える一文は1つのまとまりなので近くに置く */
 .hero__lead {
   margin-top: var(--space-sm);
   font-size: var(--fs-sm);
@@ -88,16 +103,6 @@
 }
 /* 改行は「、」の後だけにする（「を。」「と。」だけが次の行に残らないように） */
 .hero__phrase, .phrase { display: inline-block; }
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-sm);
-  margin-top: calc(var(--space-lg) + var(--space-xs));
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 1.2s var(--ease-soft) 2.6s, transform 1.2s var(--ease-soft) 2.6s;
-}
 
 /* 商品：窓枠を置かず、森の上に直接浮かべる */
 .hero__visual {
@@ -161,13 +166,13 @@
   width: 55%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-white) 70%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-white) 48%, transparent), transparent);   /* 森が白く透けないよう薄めに */
   animation: hero-mist 34s ease-in-out infinite alternate;
 }
 .hero__mist span:nth-child(1) { left: 0; }
 .hero__mist span:nth-child(2) { left: 30%; bottom: 5%; height: 80%; animation-duration: 42s; animation-delay: -14s; }
 .hero__mist span:nth-child(3) { left: 55%; animation-duration: 38s; animation-delay: -26s; }
-.hero__mist--front span { opacity: 0.55; }
+.hero__mist--front span { opacity: 0.4; }
 @keyframes hero-mist {
   from { transform: translateX(-12%) scaleY(0.9); }
   to   { transform: translateX(12%) scaleY(1.1); }
@@ -209,9 +214,15 @@
   51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; }
 }
 
-/* スマートフォンでは商品写真が画面の下まで来て SCROLL と重なるので、
-   重ねずに商品の下へ並べる */
+/* スマートフォン・タブレット：1画面の中に、コピーから商品の足もと・SCROLL までを収める。
+   商品の大きさは画面の高さから決める（画面の高さ − ヘッダー − コピーと SCROLL の分 22rem。商品の枠は 4:5 なので幅は高さの 0.8 倍）。
+   背の低い画面でも小さくなりすぎないよう 180px は確保する。
+   SCROLL は商品と重なるので、重ねずに商品の下へ並べる */
 @media (max-width: 959px) {
+  .hero { padding-bottom: var(--space-md); }
+  .hero__inner { gap: var(--space-md); }
+  .hero__visual { width: clamp(180px, calc((100svh - var(--header-height) - 22rem) * 0.8), min(78vw, 420px)); }
+  .hero__scroll::after { height: 28px; }
   .hero__scroll {
     position: relative;
     left: auto;
@@ -226,11 +237,9 @@
 .is-loaded .hero__bg { opacity: 1; transform: scale(1); }
 .is-loaded .hero__catch .char { opacity: 1; filter: blur(0); transform: none; }
 .is-loaded .hero__en,
-.is-loaded .hero__note,
 .is-loaded .hero__label,
 .is-loaded .hero__lead,
 .is-loaded .hero__scroll { opacity: 1; }
-.is-loaded .hero__actions { opacity: 1; transform: none; }
 .is-loaded .hero__visual::before { opacity: 1; }
 .is-loaded .hero__product { opacity: 1; filter: none; transform: none; }
 
@@ -241,13 +250,11 @@
   .hero__copy { text-align: left; }
   .hero__catch { white-space: nowrap; }
   .hero__lead { margin-top: var(--space-md); }
-  .hero__actions { justify-content: flex-start; }
-  .hero__actions .button { padding-inline: 1.8em; }
   .hero__visual { width: min(40vw, 540px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__bg, .hero__catch .char, .hero__en, .hero__label, .hero__note, .hero__lead, .hero__actions,
+  .hero__bg, .hero__catch .char, .hero__en, .hero__label, .hero__lead,
   .hero__visual::before, .hero__product, .hero__scroll { opacity: 1; transform: none; filter: none; transition: none; }
   .hero__product, .hero__bg { translate: none; }
   .hero__product img, .hero__mist span { animation: none; }
@@ -308,6 +315,173 @@ main .text-link { font-size: var(--fs-xs); letter-spacing: 0.16em; }
 @media (min-width: 960px) {
   .top-concept__inner { grid-template-columns: 1fr 1fr; }
   .top-concept__images { min-height: 560px; }
+}
+
+/* ---- 今日の疲れは今日のうちにそっと。（トップ。animation.js の steam） ----
+   欄を1.35画面分だけ画面に留め、スクロールに合わせて湯気が晴れる。
+   PC：言葉は左寄せ。しずくは右側に大・中・小、境目に小さなしずくと水面の輪
+   スマホ：言葉は湯気の真ん中に浮かび、湯気が晴れると下へ沈んで、上に写真としずくが現れる
+   ファーストビューとのつながり（JS が動くときだけ。main に .is-steam が付く）：
+   - この欄をファーストビューの後ろに重ね、森の写真はこの欄の中に置く（.steam__forest）。
+     スクロールすると、コピーと商品だけが上へ流れ、森はその場に残る
+   - ファーストビューが流れ去る間に湯気が立ちこめ、葉先からしずくが1粒落ちる
+   - 森が湯気に溶けて湯船に変わり、しずくが湯船に落ちて輪が広がると、湯気が晴れる */
+/* ---- 骨組み：1画面＋留める1.35画面（ファーストビューと重ねるときは、その高さを足す） ---- */
+.steam { position: relative; z-index: 1; height: 235svh; }
+.is-steam .hero { z-index: 2; background: transparent; }
+.is-steam .hero > .hero__bg { display: none; }   /* 森はこの欄の中の .steam__forest で見せる */
+.is-steam .steam { margin-top: calc(var(--hero-h, 100svh) * -1); height: calc(235svh + var(--hero-h, 100svh)); }
+.steam__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #EEF1E8 0%, var(--color-sub) 100%); }
+/* JS が入れる値：--h ファーストビューが流れ去る度合い 0→1／--p 留めている間の進み具合 0→1
+   --swap：森が湯船に変わる度合い（湯気がいちばん濃いところで）／--clear：湯気が晴れる度合い */
+.steam__stage { --swap: clamp(0, (var(--p, 0) - 0.22) / 0.18, 1); --clear: clamp(0, (var(--p, 0) - 0.4) / 0.38, 1); }
+/* ファーストビューの森（中身は .hero__bg と同じ。読み込みの演出・マウスでの揺れもそのまま） */
+.steam__forest { position: absolute; inset: 0; z-index: -2; opacity: calc(1 - var(--swap)); }
+/* 下の端をアイボリーで閉じない（森がそのまま湯気へ続くように） */
+.steam__forest .hero__bg::after { background: linear-gradient(180deg, rgba(246, 242, 234, 0.62) 0%, rgba(246, 242, 234, 0.5) 30%, rgba(246, 242, 234, 0.08) 52%, rgba(246, 242, 234, 0) 78%); }
+@media (min-width: 960px) {
+  .steam__forest .hero__bg::after { background: linear-gradient(90deg, rgba(246, 242, 234, 0.72) 0%, rgba(246, 242, 234, 0.45) 32%, rgba(246, 242, 234, 0) 56%), linear-gradient(180deg, rgba(246, 242, 234, 0.25) 0%, rgba(246, 242, 234, 0) 22%); }
+}
+.steam__photo { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transform: scale(calc(1.14 - var(--p, 0) * 0.14)); }
+
+/* 湯気：白いかたまりが左右へほどける。奥の写真もぼかしから戻す */
+.steam__mist { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  opacity: min(var(--h, 1), calc(1 - var(--clear) * 1.15)); }
+/* 軽くするため、スクロールに合わせて奥をぼかす（backdrop-filter）のはやめ、濃さ（opacity）と位置だけを動かす */
+.steam__mist::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-sub) 62%, transparent); }
+.steam__mist i { position: absolute; width: 90%; height: 55%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,253,249,0.95), rgba(255,253,249,0.6) 45%, rgba(255,253,249,0.2) 75%, transparent); animation: steam-drift 10s ease-in-out infinite alternate; }
+/* 欄を通り過ぎたら、湯気・しずくの揺れを止める（animation.js の steam が .is-off を付ける） */
+.steam.is-off * { animation-play-state: paused !important; }
+.steam__mist i:nth-child(1) { left: -20%; top: -8%;  translate: calc(var(--clear) * -50%) 0; }
+.steam__mist i:nth-child(2) { right: -25%; top: 20%; translate: calc(var(--clear) * 50%) 0; animation-delay: -3s; }
+.steam__mist i:nth-child(3) { left: -10%; top: 45%; width: 120%; translate: calc(var(--clear) * -45%) 0; animation-delay: -6s; }
+.steam__mist i:nth-child(4) { right: -15%; bottom: -15%; translate: calc(var(--clear) * 50%) 0; animation-delay: -8s; }
+@keyframes steam-drift { from { transform: translate(-4%, 0) scale(1); } to { transform: translate(4%, -3%) scale(1.06); } }
+
+/* 言葉 */
+.steam__copy { position: absolute; z-index: 2; }
+.steam__en { display: flex; align-items: center; gap: 0.8em; font-family: var(--font-accent); font-style: italic; font-size: var(--fs-sm); letter-spacing: 0.24em; color: var(--color-button); }
+.steam__en::after { content: ""; width: 3em; height: 1px; background: color-mix(in srgb, var(--color-gold) 80%, transparent); }
+.steam__title { margin-top: 0.4em; font-size: var(--fs-display); line-height: 1.5; letter-spacing: 0.08em; }
+.steam__title span { display: block; }
+.steam__lead { margin-top: var(--space-sm); font-size: var(--fs-body); line-height: 2; letter-spacing: 0.06em; color: var(--color-text); }
+.steam__more { margin-top: var(--space-md); }
+/* 1行ずつ、湯気の中から浮かぶ（スクロールで戻すと沈む） */
+.steam.is-ready [data-at] { opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity 1s var(--ease-soft), transform 1s var(--ease-soft), filter 1s var(--ease-soft); }
+.steam.is-ready [data-at].is-on { opacity: 1; transform: none; filter: none; }
+/* JS が動かない・動きを控える設定のとき：留めずに、晴れた写真と言葉を最初から見せる */
+.steam:not(.is-ready) { height: auto; }
+.steam:not(.is-ready) .steam__stage { position: relative; --clear: 1; }
+.steam:not(.is-ready) .steam__mist, .steam:not(.is-ready) .steam__forest, .steam:not(.is-ready) .steam__fall, .steam:not(.is-ready) .steam__splash { display: none; }
+.steam:not(.is-ready) .steam__drop { opacity: 1; translate: none; scale: none; }
+.steam:not(.is-ready) .steam__pool ellipse { opacity: var(--o); transform: none; }
+
+/* しずく（写真入り）：湯気が晴れたあと、上から落ちて、少しつぶれて弾み、水面に輪を広げる */
+.steam__drop { position: absolute; z-index: 1; aspect-ratio: 1; opacity: 0; translate: 0 -70px; scale: 0.7 1.15; transition: opacity 0.5s, translate 0.9s cubic-bezier(0.34, 1.5, 0.64, 1), scale 0.9s cubic-bezier(0.34, 1.5, 0.64, 1); }
+.steam__drop.is-on { opacity: 1; translate: 0 0; scale: 1; }
+.steam__drop__body { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 4px rgba(255,255,255,0.65), 0 18px 40px rgba(61,58,54,0.18); animation: steam-float 7s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.steam__drop__body img { width: 100%; height: 100%; object-fit: cover; }
+.steam__drop__body::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,0.6) 0 9%, transparent 28%), radial-gradient(circle at 70% 85%, rgba(255,255,255,0.25), transparent 40%); }
+/* 写真のない、すきとおった小さなしずく */
+.steam__drop--glass .steam__drop__body { background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.35) 45%, color-mix(in srgb, var(--color-moss) 18%, transparent)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 -4px 10px color-mix(in srgb, var(--color-moss) 20%, transparent), 0 10px 24px rgba(61,58,54,0.12); }
+/* 水面の輪 */
+.steam__drop::before, .steam__drop::after { content: ""; position: absolute; inset: -6%; border-radius: 50%; border: 1px solid rgba(255,255,255,0.85); opacity: 0; pointer-events: none; }
+.steam__drop.is-on::before { animation: steam-ring 2.4s var(--ease-soft) 0.35s; }
+.steam__drop.is-on::after  { animation: steam-ring 2.4s var(--ease-soft) 0.75s; }
+@keyframes steam-ring { 0% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes steam-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* 葉先から落ちるしずく：ふくらんで（--g）、落ちる（--f は重力のように後半ほど速い）。湯船に着くと消えて、輪が広がる
+   --fx：横の位置／--fy0：落ち始める高さ／--fy1：湯船に着く高さ（画面の高さに対する svh） */
+.steam__stage { --fx: 66%; --fy0: 14svh; --fy1: 60svh; }
+.steam__fall { position: absolute; left: var(--fx); top: var(--fy0); z-index: 1; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0.45) 50%, color-mix(in srgb, var(--color-moss) 28%, transparent));
+  box-shadow: inset 0 -2px 4px color-mix(in srgb, var(--color-moss) 28%, transparent), 0 4px 10px rgba(61,58,54,0.18);
+  opacity: var(--g, 0);
+  transform: translateY(calc(var(--f, 0) * (var(--fy1) - var(--fy0)))) scale(calc(0.4 + var(--g, 0) * 0.6 - var(--f, 0) * 0.1), calc(0.4 + var(--g, 0) * 0.6 + var(--f, 0) * 0.4)); }
+.steam__fall.is-landed { opacity: 0; transition: opacity 0.2s; }
+.steam__splash { position: absolute; left: var(--fx); top: var(--fy1); z-index: 1; width: 0; height: 0; pointer-events: none; }
+.steam__splash svg { position: absolute; left: -160px; top: -45px; width: 320px; height: 90px; overflow: visible; }
+.steam__splash ellipse { fill: none; stroke: color-mix(in srgb, var(--color-gold) 60%, var(--color-white)); stroke-width: 1.2; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; opacity: 0; }
+.steam__splash.is-on ellipse { animation: steam-splash 1.8s var(--ease-soft) both; }
+.steam__splash.is-on ellipse:nth-child(2) { animation-delay: 0.2s; }
+.steam__splash.is-on ellipse:nth-child(3) { animation-delay: 0.4s; }
+@keyframes steam-splash { 0% { opacity: 0.95; transform: scale(0.1); } 100% { opacity: 0; transform: scale(1); } }
+
+/* ================= スマホ・タブレット ================= */
+@media (max-width: 959px) {
+  /* 下半分だけ、アイボリーのにじみ（湯気が晴れるにつれて出てくる） */
+  .steam__stage::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: var(--clear);
+    background: linear-gradient(to bottom, transparent 38%, color-mix(in srgb, var(--color-sub) 70%, transparent) 60%, color-mix(in srgb, var(--color-sub) 92%, transparent) 82%); }
+  /* 言葉：最初は湯気の真ん中 → 湯気が晴れるにつれて下へ沈む（--lift は JS で計算した移動量） */
+  .steam__copy { left: var(--gutter); right: var(--gutter); bottom: calc(var(--space-md) + env(safe-area-inset-bottom)); text-align: center; transform: translateY(calc((1 - var(--clear)) * var(--lift, 0px) * -1)); }
+  .steam__en { justify-content: center; }
+  .steam__en::before { content: ""; width: 3em; height: 1px; background: color-mix(in srgb, var(--color-gold) 80%, transparent); }
+  .steam__lead { font-size: var(--fs-sm); line-height: 1.9; }
+  /* しずく：上半分だけに置き、言葉と重ならない */
+  .steam__drop--1 { right: 7%;  top: calc(var(--header-height) + 5%);  width: min(36vw, 190px); }
+  .steam__drop--2 { left: 9%;   top: calc(var(--header-height) + 22%); width: min(20vw, 110px); --d: -2s; }
+  .steam__drop--3 { left: 40%;  top: calc(var(--header-height) + 9%);  width: min(8vw, 44px); --d: -4s; }
+  /* しずくは画面の真ん中に落ち、そこから輪とやわらかな光がふわっと広がる。
+     言葉は、しずくが着いたあとに輪の中から浮かぶ（JS の data-at-sp）。森は落ちる前に湯船へ変わる */
+  .steam__stage { --fx: 50%; --fy0: calc(var(--header-height) + 6svh); --fy1: 46svh; --swap: clamp(0, (var(--p, 0) - 0.03) / 0.13, 1); }
+  .steam__fall { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+  .steam__splash svg { left: -48vw; top: -14vw; width: 96vw; height: 28vw; }
+  .steam__splash.is-on ellipse { animation-duration: 2.4s; }
+  /* 着いたところから広がる、やわらかな光 */
+  .steam__splash::before { content: ""; position: absolute; left: -60vw; top: -60vw; width: 120vw; height: 120vw; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,253,249,0.75), rgba(255,253,249,0.3) 45%, transparent); opacity: 0; transform: scale(0.1); }
+  .steam__splash.is-on::before { animation: steam-bloom 2.6s var(--ease-soft) both; }
+  @keyframes steam-bloom { 0% { opacity: 0; transform: scale(0.1); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+}
+
+/* ================= PC ================= */
+@media (min-width: 960px) {
+  /* 写真は右へ寄せ、左にはアイボリーのにじみを残す（湯気が晴れてもここは残る） */
+  .steam__photo { left: 22%; width: 78%; object-position: 50% 40%; }
+  .steam__stage::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: var(--clear);
+    background: linear-gradient(90deg, var(--color-sub) 0 24%, color-mix(in srgb, var(--color-sub) 82%, transparent) 36%, color-mix(in srgb, var(--color-sub) 30%, transparent) 50%, transparent 62%); }
+  /* 言葉：左寄せ。縦は画面の真ん中（ヘッダー分を引いて） */
+  .steam__copy { left: max(var(--gutter), 7vw); top: calc(50% + var(--header-height) / 2); translate: 0 -50%; width: min(30rem, 38vw); text-align: left; }
+  /* しずく：右側に大・中・小。高さと大きさをずらして、余白に流れをつくる */
+  .steam__drop--1 { left: 58%; top: calc(var(--header-height) + 12%); width: clamp(200px, 20vw, 300px); }
+  .steam__drop--2 { left: 76%; top: 56%; width: clamp(120px, 11vw, 170px); --d: -2.5s; }
+  .steam__drop--3 { left: 52%; top: 66%; width: clamp(36px, 3vw, 52px); --d: -4.5s; }
+  /* 右端に縦書きの英字。しずくと言葉の間の余白を受け止める */
+  .steam__side { position: absolute; right: max(var(--gutter), 3vw); top: 50%; z-index: 2; translate: 0 -50%; writing-mode: vertical-rl; font-family: var(--font-accent); font-style: italic; font-size: var(--fs-sm); letter-spacing: 0.4em; color: color-mix(in srgb, var(--color-white) 92%, transparent); text-shadow: 0 1px 8px rgba(61,58,54,0.35); opacity: var(--clear); }
+  .steam__side::before { content: ""; display: inline-block; width: 1px; height: 4em; margin-bottom: 1em; background: currentColor; vertical-align: top; }
+}
+/* 左右の境目：小さなしずくが落ち、水面に平たい輪が広がる。輪は文字の下まで届き、左の下半分を「水面」にする（PC だけ） */
+.steam__pool { display: none; }
+@media (min-width: 960px) {
+  .steam__pool { --x: 40%; --y: 80%; display: block; position: absolute; left: var(--x); top: var(--y); z-index: 0; width: 0; height: 0; pointer-events: none; }
+  .steam__pool .steam__drop { left: -15px; top: -30px; width: 30px; }
+  .steam__pool svg { position: absolute; left: -260px; top: -70px; width: 520px; height: 140px; overflow: visible; }
+  .steam__pool ellipse { fill: none; stroke: color-mix(in srgb, var(--color-gold) 55%, var(--color-white)); stroke-width: 1; vector-effect: non-scaling-stroke;
+    transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0.2);
+    transition: opacity 1.6s var(--ease-soft), transform 2.4s var(--ease-soft); }
+  .steam__pool.is-on ellipse { opacity: var(--o); transform: scale(1); }
+  .steam__pool.is-on ellipse:nth-child(1) { transition-delay: 0.35s; }
+  .steam__pool.is-on ellipse:nth-child(2) { transition-delay: 0.6s; }
+  .steam__pool.is-on ellipse:nth-child(3) { transition-delay: 0.85s; }
+  /* 広がりきったあとも、水面のようにかすかに揺れる */
+  .steam__pool.is-on svg { animation: steam-surface 6s ease-in-out 3s infinite alternate; }
+  @keyframes steam-surface { from { transform: scale(1, 1); } to { transform: scale(1.03, 0.94); } }
+}
+@media (max-width: 959px) { .steam__side { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .steam { height: auto; }
+  .steam__stage { position: relative; --clear: 1; }
+  .steam__mist, .steam__forest, .steam__fall, .steam__splash { display: none; }
+  .steam [data-at] { opacity: 1; transform: none; filter: none; }
+  .steam__drop { opacity: 1; translate: none; scale: none; }
+  .steam__drop__body { animation: none; }
+  .steam__copy { transform: none; }
+  .steam__pool ellipse { transition: none; }
+  .steam__pool svg { animation: none !important; }
+  .steam__photo { transform: none; }
 }
 
 /* ---- 今夜はどんな気分？（香りを気分で選ぶカード。product.js の renderScents） ---- */
@@ -376,7 +550,7 @@ ul.mood-list {   /* reset.css の ul[role="list"] { padding: 0 } より強くす
     pointer-events: none;
   }
   .mood-card:hover .mood-card__media::after,
-  .mood-card:focus-visible .mood-card__media::after { animation: mood-ripple 1.8s var(--ease-soft) forwards; }
+  .mood-card:focus-within .mood-card__media::after { animation: mood-ripple 1.8s var(--ease-soft) forwards; }
 
   /* 明るいすりガラス：乳白色のガラスを香りのイメージカラーでほのかに（22%）染め、文字は濃い色にする
      （香りの色に白い文字だと、淡い色の香りで読めなくなるため。濃さ84%で写真全体に重ねても全カード 4.5:1 以上） */
@@ -413,22 +587,89 @@ ul.mood-list {   /* reset.css の ul[role="list"] { padding: 0 } より強くす
   .mood-card__notes { color: var(--color-on-glass-soft); }
   .mood-card__more { display: block; }
   .mood-card:hover .mood-card__label,
-  .mood-card:focus-visible .mood-card__label { opacity: 0; }
+  .mood-card:focus-within .mood-card__label { opacity: 0; }
   .mood-card:hover .mood-card__body,
-  .mood-card:focus-visible .mood-card__body { opacity: 1; }
+  .mood-card:focus-within .mood-card__body { opacity: 1; }
   /* 文字は1行ずつ、水の中から浮かび上がる（にじみ → ゆらぎ → くっきり） */
   .mood-card__body > *, .mood-card__more-inner > * { opacity: 0; }
   .mood-card:hover .mood-card__body > :not(.mood-card__more),
   .mood-card:hover .mood-card__more-inner > *,
-  .mood-card:focus-visible .mood-card__body > :not(.mood-card__more),
-  .mood-card:focus-visible .mood-card__more-inner > * { animation: mood-surface 1.3s var(--ease-soft) both; }
+  .mood-card:focus-within .mood-card__body > :not(.mood-card__more),
+  .mood-card:focus-within .mood-card__more-inner > * { animation: mood-surface 1.3s var(--ease-soft) both; }
   .mood-card__body > .mood-card__more { opacity: 1; }
   .mood-card:hover .mood-card__name { animation-delay: 0.1s; }
   .mood-card:hover .mood-card__desc { animation-delay: 0.2s; }
   .mood-card:hover .mood-card__notes { animation-delay: 0.3s; }
   .mood-card:hover .mood-card__go { animation-delay: 0.4s; }
   .mood-card:hover .mood-card__media img,
-  .mood-card:focus-visible .mood-card__media img { transform: scale(1.06); }
+  .mood-card:focus-within .mood-card__media img { transform: scale(1.06); }
+}
+/* スマホ・タブレット（PC のカーソル操作ができないとき）：PC と同じ「すりガラス・波紋・水面から浮かぶ文字」を、
+   乗せる代わりに「カードが画面に入ったとき」に1回再生する（animation.js の moodWake が .is-awake を付ける）。
+   - 透過：カードの奥に香りの写真をぼかして透かし、明るいすりガラス（PC と同じ濃さ）を重ねる。奥の写真は水の中のようにゆっくり揺れる
+   - 波紋：丸い写真を中心に、香りの色の輪がカード全体へ広がって消える
+   - 文字：気分 → 名前 → 説明 → 素材 → リンクの順に、にじみから浮かび上がる */
+@media not all and (min-width: 960px) and (hover: hover) {
+  .mood-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-color: color-mix(in srgb, var(--color-white) 70%, transparent);
+    background: color-mix(in srgb, var(--color-white) 78%, var(--scent-color));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 80%, transparent), 0 8px 22px color-mix(in srgb, var(--scent-color) 22%, transparent);
+  }
+  /* 奥に透ける写真＋すりガラス（ぼかしごと動かすので、ガラスの濃さは一定のまま） */
+  .mood-card::before {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    z-index: -1;
+    background:
+      linear-gradient(color-mix(in srgb, color-mix(in srgb, var(--color-white) 78%, var(--scent-color)) 84%, transparent) 0 0),
+      var(--mood-img) center / cover;
+    filter: blur(16px) saturate(1.1);
+    animation: mood-sway 14s ease-in-out infinite alternate;
+    animation-play-state: paused;   /* 画面の近くにある間だけ動かす（animation.js の moodWake が .is-near を付ける） */
+  }
+  .mood-card.is-near::before { animation-play-state: running; }
+  /* 波紋：丸い写真の中心から広がる */
+  .mood-card::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--space-sm) + 42px);
+    top: 50%;
+    z-index: -1;
+    width: 340px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 18px, color-mix(in srgb, var(--scent-color) 55%, transparent) 19px 20px, transparent 21px 40px);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mood-card.is-awake::after { animation: mood-ripple 2.2s var(--ease-soft) 0.1s forwards; }
+  .mood-card.is-awake .mood-card__media img { animation: mood-settle 1.6s var(--ease-soft) both; }
+  .mood-card__name, .mood-card__go { color: var(--color-on-glass-accent); }
+  .mood-card__notes { color: var(--color-on-glass-soft); }
+  /* 文字は画面に入るまで沈めておく（JS が動いたときだけ。.is-wake-ready は moodWake が付ける） */
+  .is-wake-ready .mood-card__body > :not(.mood-card__more),
+  .is-wake-ready .mood-card__more-inner > * { opacity: 0; }
+  .is-wake-ready .mood-card.is-awake .mood-card__body > :not(.mood-card__more),
+  .is-wake-ready .mood-card.is-awake .mood-card__more-inner > * { animation: mood-surface 1.3s var(--ease-soft) both; }
+  .mood-card.is-awake .mood-card__name { animation-delay: 0.15s; }
+  .mood-card.is-awake .mood-card__desc { animation-delay: 0.3s; }
+  .mood-card.is-awake .mood-card__notes { animation-delay: 0.42s; }
+  .mood-card.is-awake .mood-card__go { animation-delay: 0.54s; }
+  /* 押したとき：水面に指が触れたように、少し沈む */
+  .mood-card:active { transform: scale(0.985); transition: transform 0.2s var(--ease-soft); }
+}
+@keyframes mood-sway {
+  from { transform: scale(1) translate(0, 0); }
+  to   { transform: scale(1.08) translate(3%, -2%); }
+}
+@keyframes mood-settle {
+  0%   { transform: scale(1.18); filter: blur(3px); }
+  100% { transform: scale(1); filter: none; }
 }
 @keyframes mood-ripple {
   0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
@@ -444,7 +685,8 @@ ul.mood-list {   /* reset.css の ul[role="list"] { padding: 0 } より強くす
 @media (prefers-reduced-motion: reduce) {
   .mood-card__media img, .mood-card__label, .mood-card__body { transition: none; }
   .mood-card:hover .mood-card__media img { transform: none; }
-  .mood-card .mood-card__media::after { display: none; }
+  .mood-card .mood-card__media::after, .mood-card::after { display: none; }
+  .mood-card::before, .mood-card .mood-card__media img { animation: none !important; }
   .mood-card .mood-card__body > *, .mood-card .mood-card__more-inner > * { animation: none !important; opacity: 1; }
 }
 
@@ -463,24 +705,157 @@ ul.mood-list {   /* reset.css の ul[role="list"] { padding: 0 } より強くす
 .ritual { display: grid; gap: var(--space-md); counter-reset: ritual; }
 @media (min-width: 768px) { .ritual { grid-template-columns: repeat(3, 1fr); } }
 
-/* ---- 最後の購入導線 ---- */
+/* ---- みなさんのバスタイム（安心）：Instagram の投稿を見せる欄。購入ボタンは置かない ---- */
 .top-cta {
   position: relative;
   padding-block: var(--space-section);
   text-align: center;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--color-sub) 0%, #DFE7DA 100%);
 }
-/* Instagram と購入ボタンを1つのセクションにまとめる。
-   写真で雰囲気を味わってから、最後にボタン1つへ集中させる */
-.top-cta__sns { position: relative; margin-bottom: var(--space-section); }
-.top-cta__action { position: relative; }
-.top-cta__action p { margin: var(--space-sm) 0 var(--space-xl); color: var(--color-text-soft); word-break: auto-phrase; line-break: strict; }
-/* 受け皿（フォロー）と問い合わせは、注文ボタンから離して控えめに */
-.top-cta__action .top-cta__follow { margin: var(--space-lg) 0 0; }
-.top-cta__action .top-cta__contact { margin: var(--space-sm) 0 0; }
-.hero__actions { align-items: center; column-gap: var(--space-md); }
-.top-cta__contact a { color: inherit; text-decoration: underline; text-underline-offset: 0.3em; }
+.top-cta > .container { position: relative; }
+/* 最後のお試しの欄（行動）の、購入ボタンの下の受け皿：今夜は買わない人とのつながり（Instagram）と、問い合わせの案内。
+   主役のボタンと競わないよう、離して小さく */
+.price-cta__follow { margin: var(--space-lg) 0 0; }
+.price-cta__contact { margin: var(--space-sm) 0 0; font-size: var(--fs-xs); letter-spacing: 0.2em; color: var(--color-text-soft); }
+.price-cta__contact a { color: inherit; text-decoration: underline; text-underline-offset: 0.3em; }
+
+/* ---- 選んだ理由（1包の写真から3つの理由を引き出す） ---- */
+.reasons { --gap: 40px; --dot: 26px; }
+.reasons__stage { position: relative; width: min(100%, 360px); margin-inline: auto; }
+.reasons__photo { display: block; width: 100%; height: auto; border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+/* 写真の上の番号の点。脈打つ光の輪で「ここを見て」と静かに示す */
+.reasons__dot {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--color-white);
+  border: 1px solid var(--color-gold);
+  color: var(--color-button);
+  font-family: var(--font-accent);
+  font-size: var(--fs-sm);
+  line-height: 1;
+}
+.reasons__dot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold);
+  animation: reasons-pulse 2.8s var(--ease-soft) infinite;
+}
+@keyframes reasons-pulse {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+.reasons__list { display: grid; gap: var(--space-lg); max-width: 480px; margin: var(--space-lg) auto 0; padding: 0; }
+.reasons__item { position: relative; text-align: left; }
+.reasons__ask { margin: 0; line-height: 1.6; font-family: var(--font-heading); font-size: var(--fs-sm); color: var(--color-main-text); letter-spacing: 0.06em; }
+.reasons__ask::before { content: "「"; }
+.reasons__ask::after { content: "」"; }
+.reasons__item h3 { margin: 0.4em 0 0; font-size: var(--fs-subheading); }
+.reasons__num {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: 0.1em;
+  margin-right: 0.6em;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  border: 1px solid var(--color-gold);
+  font-family: var(--font-accent);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  color: var(--color-button);
+}
+.reasons__item > p:last-child { margin: 0.5em 0 0; font-size: var(--fs-sm); line-height: 2; color: var(--color-text-soft); word-break: auto-phrase; line-break: strict; }
+
+/* スマホ・タブレット：全体の写真は小さく、理由ごとに「その場所を拡大した丸い写真」を左に添える
+   --L：丸の直径／--W：丸の中での写真の幅（丸の何倍か＝拡大の度合い）。--x / --y の場所が丸の真ん中に来るよう写真をずらす */
+@media (max-width: 1079px) {
+  .reasons__stage { width: min(100%, 420px); }   /* 写真は正方形に近いので、横幅いっぱいに大きく見せる */
+  .reasons__list { gap: var(--space-md); margin-top: var(--space-lg); }
+  .reasons__item { display: grid; grid-template-columns: var(--L) 1fr; column-gap: 1.1rem; align-items: start; --L: 92px; --W: calc(var(--L) * 3.1); }
+  .reasons__item > :not(.reasons__lens) { grid-column: 2; }
+  .reasons__num { display: none; }   /* 番号は丸い写真の上に付ける */
+  .reasons__lens { position: relative; grid-row: 1 / span 3; width: var(--L); height: var(--L); border-radius: 50%; box-shadow: 0 0 0 3px var(--color-white), 0 0 0 4px color-mix(in srgb, var(--color-gold) 60%, transparent), var(--shadow-soft); }
+  .reasons__lens > img { position: absolute; max-width: none; width: var(--W); height: auto; left: calc(var(--L) / 2 - var(--x) * var(--W)); top: calc(var(--L) / 2 - var(--y) * var(--W) * 1.0303); border-radius: 0; clip-path: circle(calc(var(--L) / 2) at calc(var(--x) * var(--W)) calc(var(--y) * var(--W) * 1.0303)); }   /* 1.0303：写真の高さ÷幅（680÷660） */
+  /* しずくの光 */
+  .reasons__lens::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,0.6) 0 9%, transparent 28%); pointer-events: none; }
+  /* 番号：写真の点と同じ形 */
+  .reasons__lens::after { content: attr(data-n); position: absolute; right: -4px; top: -4px; z-index: 2; display: grid; place-items: center; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--color-white); border: 1px solid var(--color-gold); color: var(--color-button); font-family: var(--font-accent); font-size: var(--fs-sm); line-height: 1; }
+  /* 理由が画面に入ると、丸い写真がしずくのように落ちて、少しつぶれて弾む */
+  .reasons__item.reveal .reasons__lens { opacity: 0; }
+  .reasons__item.is-visible .reasons__lens { animation: reasons-drop 0.9s cubic-bezier(0.34, 1.5, 0.64, 1) 0.15s both; }
+  @keyframes reasons-drop {
+    0%   { opacity: 0; transform: translateY(-36px) scale(0.6, 0.8); }
+    55%  { opacity: 1; transform: translateY(0) scale(1.08, 0.92); }
+    100% { opacity: 1; transform: none; }
+  }
+}
+@media (min-width: 1080px) { .reasons__lens { display: none; } }
+@media (prefers-reduced-motion: reduce) { .reasons__item .reasons__lens { opacity: 1 !important; animation: none !important; } }
+
+/* 番号をタップすると、きらきらした光が丸く弧を描いて1周する（スマホ・タブレット。animation.js の reasonsSparkle）。
+   写真の点と、同じ番号の丸い拡大写真が一緒に光る。飾りの動きなので、読み上げには関わらない */
+@media (max-width: 1079px) {
+  .reasons__dot, .reasons__lens { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .reasons__dot::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; }   /* 指で押しやすいよう、押せる範囲を広げる */
+}
+.reasons__orbit { position: absolute; inset: calc(var(--pad, 8px) * -1); z-index: 3; border-radius: 50%; pointer-events: none; }
+/* 光の尾：先頭がいちばん明るい細い輪が、上から時計回りに1周する */
+.reasons__orbit::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 58%, color-mix(in srgb, var(--color-gold) 25%, transparent) 76%, color-mix(in srgb, var(--color-gold) 75%, #fff) 93%, #fff 99%, transparent 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  filter: drop-shadow(0 0 3px rgba(255, 238, 196, 0.95));
+  animation: reasons-orbit 0.95s cubic-bezier(0.45, 0.05, 0.35, 1) forwards; }
+@keyframes reasons-orbit { 0% { transform: rotate(0deg); opacity: 0; } 12% { opacity: 1; } 78% { opacity: 1; } 100% { transform: rotate(360deg); opacity: 0; } }
+/* 光が通ったあとに残る、小さな星のまたたき */
+.reasons__spark { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)); }
+.reasons__spark::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #fff 0 30%, color-mix(in srgb, var(--color-gold) 70%, #fff) 60%); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; transform: scale(0); animation: reasons-twinkle 0.7s var(--ease-soft) var(--d) forwards; }
+@keyframes reasons-twinkle { 0% { opacity: 0; transform: scale(0) rotate(0deg); } 40% { opacity: 1; transform: scale(var(--s, 1)) rotate(45deg); } 100% { opacity: 0; transform: scale(0.2) rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .reasons__orbit::before { background: conic-gradient(color-mix(in srgb, var(--color-gold) 70%, #fff) 0 100%); animation: reasons-glow 0.9s var(--ease-soft) forwards; }
+  @keyframes reasons-glow { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+}
+
+/* PC：写真の左右に理由を置き、写真の中の点まで線を引く */
+@media (min-width: 1080px) {
+  .reasons { --stage-w: 440px; --item-w: 250px; position: relative; width: var(--stage-w); margin: 0 auto var(--space-lg); }
+  .reasons__stage { width: 100%; }
+  .reasons__list { display: block; margin: 0; max-width: none; }
+  .reasons__item { font-size: var(--fs-base); position: absolute; top: calc(var(--y) * 100%); width: var(--item-w); translate: 0 -0.8em; }
+  .reasons__item--left { right: calc(100% + var(--gap)); text-align: right; }
+  .reasons__item--right { left: calc(100% + var(--gap)); }
+  .reasons__num { display: none; }   /* 線でつながるので番号はいらない */
+  /* 線：理由の1行目（疑問）の高さから、写真の中の点まで */
+  .reasons__item::before {
+    content: "";
+    position: absolute;
+    top: 0.8em;
+    height: 1px;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transition: transform 0.9s var(--ease-soft) 0.3s;
+  }
+  .reasons__item--left::before { left: calc(100% + 12px); width: calc(var(--gap) - 12px + var(--x) * var(--stage-w) - var(--dot) / 2); transform-origin: left; }
+  .reasons__item--right::before { right: calc(100% + 12px); width: calc(var(--gap) - 12px + (1 - var(--x)) * var(--stage-w) - var(--dot) / 2); transform-origin: right; }
+  .reasons__item.is-visible::before { transform: scaleX(1); }
+  .reasons__ask { font-size: var(--fs-base); }
+}
+@media (min-width: 1200px) {
+  .reasons { --stage-w: 500px; --item-w: 270px; --gap: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reasons__dot::after { animation: none; opacity: 0; }
+  .reasons__item::before { transform: none; transition: none; }
+}
 
 /* ---- 成分とこだわり／お届けについて（3つのポイント） ---- */
 .top-points { display: grid; gap: var(--space-md); }
@@ -544,3 +919,425 @@ ul.mood-list {   /* reset.css の ul[role="list"] { padding: 0 } より強くす
   color: var(--color-button);
 }
 .price-list__item--first .price-list__price { color: var(--color-button); font-size: var(--fs-xl); }
+
+/* ---- 20分のバスタイム（手順と声を1本の時間の流れに） ----
+   要素は「写真・時刻・見出し・本文・声」の5つだけ。強く見せるのは写真と見出しで、声は控えめな引用にする */
+.night__body { display: grid; gap: var(--space-lg); }
+/* PC 用の写真の枠（スマホでは手順ごとの写真を使うので隠す） */
+.night__frame { display: none; }
+@media (min-width: 768px) {
+  .night__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 1rem + 5vw, 6rem); align-items: start; }
+  .night__frame {
+    display: block;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-md));
+    aspect-ratio: 1;
+    max-height: calc(100svh - var(--header-height) - var(--space-md) * 2);
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-sub-deep);
+  }
+  /* 3枚を重ね、読んでいる手順の1枚だけを見せる。見えている写真はゆっくり寄っていく */
+  .night__frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1s var(--ease-soft), transform 7s linear;
+  }
+  .night__frame:not([data-active]) img:first-child,
+  .night__frame[data-active="0"] img:nth-child(1),
+  .night__frame[data-active="1"] img:nth-child(2),
+  .night__frame[data-active="2"] img:nth-child(3) { opacity: 1; transform: scale(1); }
+  .night-step__img { display: none; }
+  /* 手順は写真の高さに合わせて間をあけ、1つずつ読ませる */
+  .night-step { min-height: 46svh; }
+  .night-step:last-child { min-height: 0; }
+}
+
+/* 時間の流れ：左に縦の線。スクロールに合わせて線が満ちていく（animation.js の nightLine が --progress を 0〜1 で渡す）。
+   reset.css の ol[role="list"] { padding: 0 } より強くするため、[role] まで書く */
+.night-line[role="list"] { position: relative; margin: 0; padding: 0 0 0 2rem; }
+.night-line::before,
+.night-line::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--color-line-soft);
+}
+.night-line::after {
+  background: linear-gradient(180deg, var(--color-main), #A9A3BD);
+  transform-origin: top;
+  transform: scaleY(var(--progress, 0));
+}
+.night-step { position: relative; padding-bottom: var(--space-xl); }
+.night-step:last-child { padding-bottom: 0; }
+/* 時刻の点（線の中心に置く）。画面に入ると色がつく */
+.night-step::before {
+  content: "";
+  position: absolute;
+  left: calc(-2rem + 6px - 6px);
+  top: 0.35rem;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--color-main);
+  background: var(--color-sub);
+  transition: background-color 0.6s var(--ease-soft) 0.2s;
+}
+.night-step.is-visible::before { background: var(--color-main); }
+/* スマホ：写真が先頭にあるので、点は時刻の横に来るよう写真の分だけ下げる */
+@media (max-width: 767px) {
+  .night-step__img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-card); margin-bottom: var(--space-sm); }
+  .night-step::before { top: calc((100vw - var(--gutter) * 2 - 2rem) * 0.75 + var(--space-sm) + 0.35rem); }
+  .night-line::before, .night-line::after { top: 0; }
+}
+.night-step__time { display: flex; align-items: baseline; gap: 0.3em; font-size: var(--fs-xs); letter-spacing: 0.12em; color: var(--color-button); line-height: 1; }
+.night-step__time .en { font-family: var(--font-accent); font-size: var(--fs-2xl); letter-spacing: 0; }
+.night-step h3 { margin-top: var(--space-xs); font-size: var(--fs-heading); word-break: auto-phrase; }
+.night-step > p:not(.night-step__time) { margin-top: var(--space-xs); font-size: var(--fs-sm); line-height: 2; color: var(--color-text-soft); word-break: auto-phrase; line-break: strict; }
+
+/* 試した方の声：カードにせず、香りの色の細い線を添えた小さな引用 */
+.voice-bubble {
+  --scent-color: var(--color-main);
+  margin: var(--space-md) 0 0;
+  padding: 0.2em 0 0.2em var(--space-sm);
+  border-left: 2px solid var(--scent-color);
+}
+.voice-bubble__text { margin: 0; }
+.voice-bubble__text p { font-size: var(--fs-sm); line-height: 1.9; color: var(--color-text); word-break: auto-phrase; line-break: strict; }
+.voice-bubble__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2em 0.8em; margin-top: 0.3em; font-size: var(--fs-xs); color: var(--color-text-soft); letter-spacing: 0.08em; }
+.voice-bubble__scent { font-family: var(--font-accent); font-style: italic; font-size: var(--fs-sm); color: var(--color-button); text-decoration: underline; text-decoration-color: var(--scent-color); text-underline-offset: 0.3em; }
+.night .top-note { margin-top: var(--space-lg); }
+
+/* ---- 5つの夜（お試しセット）：光の粒が昇る、ベージュの節目の帯（地の色と線は misc.css の .cta-band） ---- */
+.trial-nights-section {
+  position: relative;
+  overflow: hidden;
+}
+.trial-nights-section > .container { position: relative; }
+.trial-nights { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-xs); list-style: none; margin: 0; padding: 0; text-align: center; }
+.trial-nights__item { display: flex; flex-direction: column; align-items: center; gap: 0.25em; }
+/* 丸い写真は香りの色の輪で囲み、1つずつ少しずつずらして、湯に浮かぶようにゆっくり上下させる */
+.trial-nights__media {
+  display: block;
+  width: min(100%, 112px);
+  aspect-ratio: 1;
+  padding: 3px;
+  border-radius: 50%;
+  border: 2px solid var(--scent-color);
+  background: var(--color-white);
+  animation: trial-bob 6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.2s);
+}
+.trial-nights__media img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+@keyframes trial-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+.trial-nights__day { margin-top: 0.4em; font-size: var(--fs-xs); letter-spacing: 0.1em; color: var(--color-button); }
+.trial-nights__name { font-family: var(--font-accent); font-style: italic; font-size: clamp(0.75rem, 0.65rem + 0.4vw, 1rem); line-height: 1.3; }
+/* 5つの夜は押せる（product.js の renderTrialNights）。押した香りの丸は、輪が太くなって少し浮く */
+.trial-nights__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.trial-nights__btn .trial-nights__media { transition: border-width 0.4s var(--ease-soft), box-shadow 0.6s var(--ease-soft); }
+.trial-nights__btn[aria-pressed="true"] .trial-nights__media {
+  border-width: 3px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--scent-color) 30%, transparent), 0 10px 22px color-mix(in srgb, var(--scent-color) 40%, transparent);
+}
+.trial-nights__btn[aria-pressed="true"] .trial-nights__day { font-weight: 700; }
+.trial-nights__btn:active .trial-nights__media { scale: 0.94; }
+/* PC（カーソルで操作でき、画面の幅が 960px 以上のとき）：乗せた丸が大きくふくらみ、香りの色の輪が広がる。ほかの丸は少し控えめになり、
+   押せることは、丸のふくらみと水の輪だけで伝える（言葉の注釈は出さない） */
+@media (hover: hover) and (pointer: fine) and (min-width: 960px) {
+  .trial-nights__media { position: relative; }
+  .trial-nights__btn .trial-nights__media { transition: scale 0.6s cubic-bezier(0.34, 1.5, 0.64, 1), border-width 0.4s var(--ease-soft), box-shadow 0.6s var(--ease-soft); }
+  .trial-nights__btn { transition: opacity 0.5s var(--ease-soft); }
+  .trial-nights__btn:is(:hover, :focus-visible) .trial-nights__media {
+    scale: 1.16;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--scent-color) 22%, transparent), 0 16px 30px color-mix(in srgb, var(--scent-color) 38%, transparent);
+  }
+  /* 乗せたとき、丸から水の輪がひとつ広がる */
+  .trial-nights__media::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid var(--scent-color); opacity: 0; pointer-events: none; }
+  .trial-nights__btn:is(:hover, :focus-visible) .trial-nights__media::after { animation: trial-hover-ring 1.4s var(--ease-soft) infinite; }
+  @keyframes trial-hover-ring { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.45); } }
+  /* 何もしていないときも、ランダムな丸から水の輪が2重に広がる（product.js の renderTrialNights が .is-ripple を付ける） */
+  .trial-nights__btn.is-ripple:not(:hover) .trial-nights__media::after { animation: trial-hover-ring 1.5s var(--ease-soft) 2; }
+  .trial-nights:has(.trial-nights__btn:hover) .trial-nights__btn:not(:hover) { opacity: 0.55; }
+  .trial-nights__btn:is(:hover, :focus-visible) .trial-nights__name { color: var(--color-button); }
+  .trial-nights__btn:focus-visible { outline: none; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 960px) and (prefers-reduced-motion: reduce) {
+  .trial-nights__btn:is(:hover, :focus-visible) .trial-nights__media::after { animation: none; }
+}
+
+/* スマホ・タブレット（指で操作するとき、または画面の幅が 959px まで）：押せることを、注釈ではなく最初の1回だけの自動再生で見せる（product.js の renderTrialNights） */
+@media (hover: none), (pointer: coarse), (max-width: 959px) {
+  .trial-nights__item { position: relative; }
+  .trial-nights__media { position: relative; }
+  /* 指で押したような、へこみ */
+  .trial-nights__btn.is-demo { animation: trial-press 0.6s var(--ease-soft); }
+  @keyframes trial-press { 0% { scale: 1; } 40% { scale: 0.88; } 100% { scale: 1; } }
+  /* 指が触れたところから広がる、白い波紋（2重） */
+  .trial-tap { position: absolute; inset: 0; z-index: 2; border-radius: 50%; pointer-events: none; }
+  .trial-tap::before, .trial-tap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 1; margin: -50% 0 0 -50%; border-radius: 50%; }
+  .trial-tap::before { background: radial-gradient(circle, rgba(255,255,255,0.85) 0 18%, rgba(255,255,255,0.35) 30%, transparent 60%); animation: trial-touch 0.9s var(--ease-soft) forwards; }
+  .trial-tap::after { border: 2px solid rgba(255,255,255,0.95); animation: trial-tap-ring 1.2s var(--ease-soft) 0.1s forwards; opacity: 0; }
+  @keyframes trial-touch { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+  @keyframes trial-tap-ring { 0% { opacity: 1; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
+  /* 5つの丸が順番に、ゆっくり脈打つ輪で光る（1つ 1.6 秒ずつ、5つで1巡） */
+  .trial-nights__media::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid var(--scent-color); opacity: 0; pointer-events: none; }
+  .trial-nights.is-pulsing .trial-nights__media::before { animation: trial-pulse 8s var(--ease-soft) infinite; animation-delay: calc(var(--i, 0) * 1.6s); }
+  @keyframes trial-pulse { 0% { opacity: 0.9; transform: scale(1); } 16% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.5); } }
+}
+
+/* 押した香りの写真が、押した場所から水が広がるように背景いっぱいに広がる（円が大きくなる形で切り抜く）。
+   写真の上には明るいヴェールを重ねて、見出しや文字の読みやすさを保つ */
+.trial-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.trial-bg__layer {
+  position: absolute;
+  inset: -4%;
+  background: center / cover no-repeat;
+  filter: blur(4px) saturate(1.05);   /* 小さな写真を広げるので、少しぼかして水越しのように見せる */
+  clip-path: circle(0px at calc(var(--x) + 4%) calc(var(--y) + 4%));
+  transition: clip-path 1.4s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.9s var(--ease-soft);
+}
+.trial-bg__layer.is-open { clip-path: circle(var(--r) at calc(var(--x) + 4%) calc(var(--y) + 4%)); }
+.trial-bg__layer.is-leaving { opacity: 0; }
+.trial-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-sub-deep) 82%, transparent), color-mix(in srgb, var(--color-sub-deep) 78%, transparent));
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-soft);
+}
+.trial-bg.is-on::after { opacity: 1; }
+/* 水の輪：押した場所から2重に広がる */
+.trial-bg__ring {
+  position: absolute;
+  z-index: 1;
+  width: 40px;
+  aspect-ratio: 1;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--scent-color) 80%, var(--color-white));
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--scent-color) 18%, transparent);
+  animation: trial-ring 1.2s var(--ease-soft) forwards;
+}
+@keyframes trial-ring {
+  0%   { opacity: 0.9; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(9); }
+}
+.trial-nights-section > .light-particles { z-index: 1; }
+.trial-nights-section > .container { z-index: 2; }
+.trial-nights-more { margin-top: var(--space-md); text-align: center; font-size: var(--fs-sm); }
+.trial-nights-section .voice-bubble { margin: var(--space-lg) auto 0; max-width: 560px; }
+.price-lead { margin: var(--space-lg) 0 var(--space-sm); text-align: center; font-size: var(--fs-sm); color: var(--color-text-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .trial-nights__media { animation: none; }
+  .trial-bg__layer, .trial-bg::after { transition: none; }
+  .night-line::after { transform: none; }
+  .night__frame img { transition: none; transform: none !important; }
+}
+
+/* スマホを軽くする：画面から離れたセクションは、近づくまで描画しない（中の揺れ・光の粒などの動きも止まる）。
+   高さはまだ描いていないセクションを 900px と見積もり、一度描いたら実際の高さを覚える */
+@media (max-width: 959px) {
+  main > .section:not(:first-child) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+}
+
+
+/* ---- ブランドの考え（ブランドについて）：縦書きの見出し → 写真 → 引用 → 短い本文 ----
+   文字の大きさに強弱をつけ、大きいのは「縦書きの見出し」と「引用」の2つだけ。本文は小さく短く */
+.manifesto { overflow: hidden; }
+.manifesto__inner { display: grid; gap: var(--space-lg); }
+.manifesto__visual { position: relative; }
+/* 森の写真：ゆっくり横に流れる（トップのファーストビューと同じ空気） */
+.manifesto__photo { position: relative; overflow: hidden; width: 76%; margin-left: auto; aspect-ratio: 3 / 4; max-height: 68svh; border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+.manifesto__photo img { width: 100%; height: 100%; object-fit: cover; scale: 1.12; animation: manifesto-pan 28s ease-in-out infinite alternate; }
+/* 見出しが重なる左端は、森が霧に溶けるように写真を薄くする（文字の後ろが明るくなり、読みやすい） */
+.manifesto__photo { -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.35) 14%, #000 38%); mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.35) 14%, #000 38%); border-radius: 0 var(--radius-card) var(--radius-card) 0; box-shadow: none; }
+@keyframes manifesto-pan { from { translate: -4% 0; } to { translate: 4% 0; } }
+/* 縦書きの見出し：写真の左端に重ねる。写真にかかる部分も読めるよう、アイボリーのにじみを添える */
+.manifesto__title { position: absolute; left: 0; top: 50%; z-index: 1; translate: 0 -50%; writing-mode: vertical-rl; font-size: clamp(2rem, 1.2rem + 3.6vw, 3.4rem); line-height: 1.45; letter-spacing: 0.18em; color: var(--color-text); text-shadow: 0 0 10px var(--color-sub), 0 0 3px var(--color-sub); }
+.manifesto__title .char { display: inline-block; opacity: 0; filter: blur(6px); transform: translateX(10px) skewY(4deg); }
+.manifesto__visual.is-visible .char { animation: manifesto-char 1.2s var(--ease-soft) both; animation-delay: calc(0.3s + var(--i) * 0.07s); }
+@keyframes manifesto-char {
+  0%   { opacity: 0; filter: blur(6px); transform: translateX(10px) skewY(4deg); }
+  55%  { opacity: 0.85; filter: blur(1px); transform: translateX(-1px) skewY(-1.5deg); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+/* 本文：小さく短く。左に細い金の線 */
+.manifesto__intro { padding-left: 1rem; border-left: 1px solid color-mix(in srgb, var(--color-gold) 70%, transparent); }
+.manifesto__intro p, .manifesto__close { font-size: var(--fs-sm); line-height: 2.1; letter-spacing: 0.06em; color: var(--color-text-soft); word-break: auto-phrase; line-break: strict; }
+.manifesto__intro p + p { margin-top: 0.6em; }
+/* 引用：いちばん伝えたい言葉を大きく。花の写真はしずくのように浮かぶ */
+.manifesto__quote { position: relative; margin-block: var(--space-lg); padding: var(--space-md) 0 var(--space-md) 0; }
+.manifesto__quote figcaption { font-size: var(--fs-xs); letter-spacing: 0.2em; color: var(--color-button); }
+.manifesto__quote blockquote { position: relative; margin: 0.6em 0 0; }
+.manifesto__quote blockquote::before { content: "“"; position: absolute; left: -0.1em; top: -0.55em; z-index: -1; font-family: var(--font-accent); font-size: 5.5rem; line-height: 1; color: color-mix(in srgb, var(--color-gold) 45%, transparent); }
+.manifesto__quote blockquote p { font-family: var(--font-heading); font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.1rem); line-height: 1.8; letter-spacing: 0.08em; color: var(--color-text); }
+.manifesto__drop { position: absolute; right: 0; top: -0.5rem; width: min(30vw, 150px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 4px rgba(255,255,255,0.65), var(--shadow-soft); animation: manifesto-float 7s ease-in-out infinite; }
+.manifesto__drop img { width: 100%; height: 100%; object-fit: cover; }
+.manifesto__drop::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,0.6) 0 9%, transparent 28%); }
+@keyframes manifesto-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (max-width: 959px) {
+  /* スマホ：引用の文字としずくが重ならないよう、引用の文字は左から6割まで */
+  .manifesto__quote blockquote p { max-width: 64%; }
+  .manifesto__drop { top: 50%; translate: 0 -40%; }
+}
+/* PC：スマホと同じ「霧に溶ける写真＋縦書きの見出し」を左に、右は文字だけを1列に。
+   要素を増やさず、余白で区切る。浮かぶ花の写真は文字と重なるので、PC では写真の右下の角に寄せる */
+@media (min-width: 960px) {
+  .manifesto__inner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(3rem, 7vw, 7rem); align-items: center; }
+  .manifesto__photo { width: 80%; max-height: 80svh; }
+  .manifesto__body { max-width: 27rem; }
+  .manifesto__intro { padding-left: 0; border-left: 0; }
+  .manifesto__quote { margin-block: var(--space-xl) var(--space-lg); padding: 0; position: static; }
+  .manifesto__quote blockquote p { max-width: none; }
+  .manifesto .manifesto__visual .manifesto__drop { display: block; }
+  .manifesto__body .manifesto__drop { display: none; }
+}
+/* 写真の右下の角にかかる花のしずく（PC だけ。HTML は .manifesto__visual の中にもう1つ置く） */
+.manifesto__visual .manifesto__drop { display: none; right: -1.5rem; bottom: -1.5rem; top: auto; translate: none; width: clamp(110px, 10vw, 150px); }
+@media (prefers-reduced-motion: reduce) {
+  .manifesto__photo img, .manifesto__drop { animation: none; }
+  .manifesto__title .char { opacity: 1; filter: none; transform: none; animation: none !important; }
+}
+
+/* ---- 3つの約束（ブランドについて）：写真と文字を左右交互に ----
+   スマホ：写真 → 文字の順に縦。PC（768px〜）：写真と文字を横に並べ、2つ目は左右を入れ替える。
+   画面に入ると（animation.js の reveal が .is-visible を付ける）、写真が中心から円を広げるように現れ、
+   大きな番号が写真の端に浮かび、見出しと本文が水面から浮かび上がる */
+ol.promise { display: grid; gap: var(--space-xl); max-width: 980px; margin-inline: auto; padding: 0; }
+.promise__item { display: grid; gap: var(--space-md); align-items: center; }
+.promise__photo { position: relative; }
+.promise__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s;
+}
+.promise__item.is-visible .promise__photo img { clip-path: circle(75% at 50% 50%); }
+.promise__num {
+  position: absolute;
+  left: -0.1em;
+  bottom: -0.45em;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  line-height: 1;
+  color: var(--color-main-text);
+  opacity: 0;
+  transition: opacity 1s var(--ease-soft) 0.7s;
+}
+.promise__item.is-visible .promise__num { opacity: 0.9; }
+.promise__copy h3 { font-size: var(--fs-heading); line-height: 1.6; }
+.promise__copy p { margin-top: var(--space-sm); font-size: var(--fs-sm); line-height: 2; color: var(--color-text-soft); word-break: auto-phrase; line-break: strict; }
+.promise__copy > * { opacity: 0; }
+.promise__item.is-visible .promise__copy > * { animation: mood-surface 1.3s var(--ease-soft) 0.55s both; }
+.promise__item.is-visible .promise__copy > p { animation-delay: 0.7s; }
+@media (max-width: 767px) {
+  .promise__copy { padding-top: var(--space-sm); }   /* 写真の端に重なる番号と、見出しが近づきすぎないように */
+}
+@media (min-width: 768px) {
+  .promise__item { grid-template-columns: 1.15fr 1fr; gap: var(--space-xl); }
+  .promise__item:nth-child(even) .promise__photo { order: 2; }
+  .promise__item:nth-child(even) .promise__num { left: auto; right: -0.1em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promise__photo img { clip-path: none; transition: none; }
+  .promise__num { opacity: 0.9; transition: none; }
+  .promise__copy > * { opacity: 1; animation: none !important; }
+}
+
+/* ---- 香りで変わる、今夜の20分（バスタイムの過ごし方。product.js の renderScentScenes） ----
+   5つの香りの丸を押すと、背景に香りの写真が広がり（トップの「5つの夜」と同じ .trial-bg）、すりガラスのカードに過ごし方が出る */
+.scenes-section { position: relative; overflow: hidden; background: var(--color-sub-deep); }
+.scenes-section > .container { position: relative; z-index: 2; }
+/* 背景の写真はあらかじめぼかしてあるので、ブラウザでぼかさない。重ねるヴェールも薄めにして、景色を見せる */
+.scenes-bg .trial-bg__layer { filter: none; }
+.scenes-bg::after { background: linear-gradient(180deg, color-mix(in srgb, var(--color-sub-deep) 72%, transparent), color-mix(in srgb, var(--color-sub-deep) 55%, transparent)); }
+.scenes__picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-xs); max-width: 560px; margin: 0 auto; }
+.scenes__btn { display: grid; justify-items: center; gap: 0.35em; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.scenes__photo { display: block; width: min(100%, 76px); aspect-ratio: 1; padding: 3px; border-radius: 50%; border: 2px solid var(--scent-color); background: var(--color-white); transition: scale 0.5s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.5s var(--ease-soft); }
+.scenes__photo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+/* 丸の下の名前：背景に写真が広がっても読めるよう、白い小さな札にのせる */
+.scenes__label { padding: 0.2em 0.55em; border-radius: 999px; background: color-mix(in srgb, var(--color-white) 88%, transparent); font-family: var(--font-accent); font-style: italic; font-size: clamp(0.75rem, 0.65rem + 0.4vw, 0.9375rem); line-height: 1.3; text-align: center; color: var(--color-text); }
+.scenes__btn[aria-pressed="true"] .scenes__photo { scale: 1.1; box-shadow: 0 0 0 5px color-mix(in srgb, var(--scent-color) 30%, transparent), 0 10px 22px color-mix(in srgb, var(--scent-color) 40%, transparent); }
+.scenes__btn[aria-pressed="true"] .scenes__label { color: var(--color-button); text-decoration: underline; text-decoration-color: var(--scent-color); text-underline-offset: 0.3em; }
+.scenes__btn:focus-visible { outline: 2px solid var(--color-button); outline-offset: 4px; border-radius: 8px; }
+@media (hover: hover) and (pointer: fine) { .scenes__btn:hover .scenes__photo { scale: 1.1; } }
+.scenes__btn:active .scenes__photo { scale: 0.94; }
+/* 過ごし方のカード：すりガラス。文字は動かさずにそのまま切り替える（動かすとスマホでにじむため） */
+.scenes__card { max-width: 560px; margin: var(--space-md) auto 0; padding: 1.5rem 1.4rem 1.4rem; text-align: center; border-radius: 20px; border-top: 3px solid var(--scent-color);
+  background: color-mix(in srgb, var(--color-white) 93%, transparent); box-shadow: 0 10px 30px rgba(61, 58, 54, 0.12);   /* 背景の写真が透けすぎて読みにくくならない濃さ */
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.scenes__night, .scenes__notes { color: var(--color-text); opacity: 0.78; }
+.scenes__night { font-size: var(--fs-xs); letter-spacing: 0.14em; color: var(--color-text-soft); }
+.scenes__name { margin-top: 0.3em; font-family: var(--font-accent); font-style: italic; font-weight: 400; font-size: var(--fs-xl); color: var(--color-button); }
+.scenes__ritual { margin-top: 0.6em; font-family: var(--font-heading); font-size: var(--fs-body); line-height: 2; letter-spacing: 0.06em; word-break: auto-phrase; line-break: strict; }
+.scenes__notes { margin-top: 0.6em; font-size: var(--fs-xs); color: var(--color-text-soft); }
+@media (prefers-reduced-motion: reduce) { .scenes__photo { transition: none; } }
+
+/* ---- 20分の手順（バスタイムの過ごし方）：0分・2分・15分・18分を、香りの色の細い線と点でつなぐ ----
+   手順が画面に入ると、その点が香りの色で満ちる。スマホは手順のあとに動画 */
+.ritual-line { position: relative; display: grid; gap: var(--space-md); margin: 0; padding: 0 0 0 2rem; list-style: none; --scent-color: var(--color-main); }
+.ritual-line::before { content: ""; position: absolute; left: 0.45rem; top: 0.7em; bottom: 1.2em; width: 1px; background: linear-gradient(180deg, var(--scent-color), color-mix(in srgb, var(--scent-color) 25%, transparent)); transition: background 0.6s var(--ease-soft); }
+.ritual-line__item { position: relative; padding: 1.1rem 1.2rem 1.2rem; border-radius: var(--radius-card); background: var(--color-white); }
+.ritual-line__item::before { content: ""; position: absolute; left: calc(-2rem + 0.45rem - 6px); top: 1.6rem; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--scent-color); background: var(--color-sub); transition: background-color 0.6s var(--ease-soft) 0.3s, box-shadow 0.6s var(--ease-soft) 0.3s; }
+.ritual-line__item.is-visible::before { background: var(--scent-color); box-shadow: 0 0 0 4px color-mix(in srgb, var(--scent-color) 22%, transparent); }
+/* 文字の大きさに強弱をつける：時刻（大きな飾り数字）→ 手順の見出し（大きめ）→ 説明（小さく淡く） */
+.ritual-line__time { font-family: var(--font-accent); font-style: italic; font-size: var(--fs-2xl); letter-spacing: 0.04em; color: var(--color-button); line-height: 1; }
+.ritual-line__item h3 { margin-top: 0.35em; font-size: var(--fs-xl); line-height: 1.55; letter-spacing: 0.04em; }
+.ritual-line__item p:last-child { margin-top: 0.4em; font-size: var(--fs-sm); line-height: 2; color: var(--color-text-soft); word-break: auto-phrase; line-break: strict; }
+/* 選んだ香りの名前は、香りの色の下線で示す */
+[data-scene-steps] [data-scene-name], #ritual-steps-title [data-scene-name] { color: var(--color-button); text-decoration: underline; text-decoration-color: var(--scent-color, var(--color-gold)); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+@media (max-width: 767px) { .ritual-steps .ritual-video { order: 2; } }
+@media (prefers-reduced-motion: reduce) { .ritual-line__item::before, .ritual-line::before { transition: none; } }
+
+/* 手順の欄の見出し：上の「香りで変わる、今夜の20分」の続きとして小さく（ページの大きな見出しは1つだけ） */
+.ritual-steps__title { display: grid;   /* 子は「20 min」と「◯◯ で過ごす20分」の2つだけ（名前と文が別の行に分かれないよう、.ritual-steps__main でまとめる） */ justify-items: center; gap: 0.3em; margin-bottom: var(--space-md); text-align: center; font-size: var(--fs-lg); font-weight: 500; letter-spacing: 0.08em; line-height: 1.6; }
+.ritual-steps__en { font-family: var(--font-accent); font-style: italic; font-weight: 400; font-size: var(--fs-sm); letter-spacing: 0.2em; color: var(--color-button); }
+
+/* ---- 今夜の香りを選ぶ（トップの「今夜はどんな気分？」。product.js の renderScents の data-pick・pickScent） ----
+   カード全体を覆う透明なボタンで選び、カードの中の「香りのページへ」だけはリンクとして上に重ねる */
+.mood-card--pick { position: relative; cursor: pointer; }
+.mood-card__hit { position: absolute; inset: 0; z-index: 3; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mood-card__hit:focus-visible { outline: 2px solid var(--color-button); outline-offset: 3px; }
+.mood-card--pick .mood-card__go { position: relative; z-index: 4; align-self: flex-start; text-decoration: underline; text-underline-offset: 0.3em; }
+/* 選んだカード：香りの色の輪と、「今夜の香り」の札 */
+.mood-card__picked { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 4; padding: 0.25em 0.8em; border-radius: 999px; font-size: var(--fs-xs); letter-spacing: 0.1em; color: var(--color-white); background: var(--color-button); opacity: 0; translate: 0 -4px; transition: opacity 0.4s var(--ease-soft), translate 0.5s cubic-bezier(0.34, 1.5, 0.64, 1); pointer-events: none; }
+.mood-card.is-picked { box-shadow: 0 0 0 2px var(--scent-color), 0 0 0 7px color-mix(in srgb, var(--scent-color) 25%, transparent), 0 12px 28px color-mix(in srgb, var(--scent-color) 30%, transparent); }
+.mood-card.is-picked .mood-card__picked { opacity: 1; translate: 0 0; }
+/* 「5つの夜」：選んだ香りの一文と、選んだ丸の印 */
+.trial-pick { margin: 0 0 var(--space-md); text-align: center; font-family: var(--font-heading); font-size: var(--fs-lg); letter-spacing: 0.08em; color: var(--color-button); }
+.trial-pick span { padding-bottom: 0.15em; border-bottom: 1px solid var(--scent-color, var(--color-gold)); }
+.trial-nights__item.is-picked .trial-nights__media { box-shadow: 0 0 0 5px color-mix(in srgb, var(--scent-color) 30%, transparent), 0 10px 22px color-mix(in srgb, var(--scent-color) 40%, transparent); }
+.trial-nights__item.is-picked .trial-nights__name { color: var(--color-button); text-decoration: underline; text-decoration-color: var(--scent-color); text-underline-offset: 0.3em; }
+@media (prefers-reduced-motion: reduce) { .mood-card__picked { transition: none; } }

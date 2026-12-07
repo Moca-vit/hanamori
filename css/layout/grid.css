@@ -51,6 +51,11 @@
 .page-hero .en { display: block; font-size: var(--fs-xl); color: var(--color-main-text); }
 .page-hero h1 { font-size: var(--fs-display); line-height: 1.5; }
 .page-hero p { margin-top: var(--space-sm); color: var(--color-text-soft); }
+/* 小さな見出し帯：ページの名前と道順だけ。大きな言葉は本文の主役に任せる（ブランドについて） */
+.page-hero--compact { padding-bottom: var(--space-md); }
+.page-hero--compact .en { font-size: var(--fs-sm); font-family: var(--font-accent); font-style: italic; letter-spacing: 0.24em; }
+.page-hero--compact h1 { font-size: var(--fs-xl); letter-spacing: 0.16em; }
+.page-hero--compact .breadcrumb { margin-top: var(--space-sm); }
 
 .breadcrumb {
   display: flex;

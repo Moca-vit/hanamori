@@ -37,6 +37,10 @@
 .site-nav { display: none; }
 .site-nav__list { display: flex; gap: var(--space-md); font-size: var(--fs-sm); }
 .site-nav__list li { white-space: nowrap; }   /* 「成分と／こだわり」のように項目の途中で折り返さない */
+/* 今いるページ（header.js の isCurrent）：文字を濃い緑にし、下に細い金の線。香りの商品ページでは「商品一覧」に付く */
+.site-nav__list a { position: relative; }
+.site-nav__list a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--color-gold); }
+.site-nav__list a[aria-current] { color: var(--color-button); }
 /* PC の幅が狭いあいだ（〜1199px）は、6項目が1行に収まるよう、項目の間とロゴまわりを少し詰める */
 @media (max-width: 1199px) {
   .site-nav__list { gap: var(--space-sm); }
@@ -106,6 +110,8 @@
   font-size: var(--fs-lg);
 }
 .drawer__list .en { display: block; font-size: var(--fs-sm); color: var(--color-button); }
+/* メニューを開いたときも、今いるページに印（左に細い金の線） */
+.drawer__list a[aria-current] { padding-left: 0.9em; border-left: 2px solid var(--color-gold); color: var(--color-button); }
 .drawer .sns-links { margin-top: var(--space-lg); }
 
 /* メニューを横に並べるのは 1024px 以上（6項目が1行に収まる幅）。それより狭いときはメニューボタン（☰）で開く */

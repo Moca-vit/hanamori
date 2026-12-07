@@ -109,7 +109,7 @@
 .product-gallery__thumbs button[aria-current="true"] { opacity: 1; outline: 1px solid var(--color-button); }
 .product-gallery__thumbs img { width: 100%; height: 100%; object-fit: cover; }
 
-.product-info__series { font-family: var(--font-accent); font-style: italic; font-size: var(--fs-xl); color: var(--color-main-text); }
+.product-info__series { font-family: var(--font-accent); font-style: italic; font-size: var(--fs-xl); color: var(--color-main-text); view-transition-name: scent-name; }   /* 成分とこだわりの香りのカードから、香りの名前がここへつながる（misc.css）
 .product-info { min-width: 0; }   /* 長い商品名で列が画面より広がらないように */
 .product-info h1 { font-size: var(--fs-display); line-height: 1.4; }
 /* とても狭い画面（〜359px）では、9文字のカタカナ（フラワーフィールド）が1行に収まる大きさまで小さくする */
@@ -203,7 +203,7 @@
 .trial-next p { color: var(--color-text-soft); }
 .trial-again .button { min-width: 16em; justify-content: center; }
 
-/* ---- 香りの印象（5つの点）：商品一覧の比べる表と、各香りのページ ---- */
+/* ---- 香りの印象（5つの点）：各香りのページ ---- */
 .scent-meter { display: inline-flex; gap: 5px; vertical-align: middle; }
 .scent-meter__dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--color-button); }
 .scent-meter__dot.is-on { background: var(--color-button); }
@@ -212,11 +212,93 @@
 .scent-profile__row { display: grid; grid-template-columns: 6em auto; align-items: center; }
 .scent-profile dt { color: var(--color-text-soft); }
 
-.scent-compare { overflow-x: auto; }
-.scent-compare__table { width: 100%; min-width: 520px; border-collapse: collapse; background: var(--color-white); border-radius: var(--radius-card); overflow: hidden; font-size: var(--fs-sm); }
-.scent-compare__table th, .scent-compare__table td { padding: 0.9em 0.8em; border-bottom: 1px solid var(--color-line-soft); text-align: center; font-weight: 400; }
-.scent-compare__table thead th { font-family: var(--font-heading); }
-.scent-compare__table tbody th { text-align: left; border-left: 4px solid var(--scent-color); }
-.scent-compare__table tbody th a { display: block; }
-.scent-compare__name { display: block; font-family: var(--font-accent); font-style: italic; font-size: var(--fs-lg); color: var(--color-button); }
-.scent-compare__notes { display: block; font-size: var(--fs-xs); color: var(--color-text-soft); }
+/* 香りの地図（商品一覧。product.js の renderScentCompare）
+   横軸「すっきり ↔ 甘い」、縦軸「軽やか ↔ 深い」の図に、5つの香りを丸い写真で置く。押すと図の下に詳しい目安が出る */
+.scent-map { display: grid; gap: var(--space-md); }
+/* PC：左に図、右に詳しい目安。図と目安を横に並べて、左右の余白を埋める */
+/* PC：左に図、右に詳しい目安。2つを同じ高さの白い板にそろえ、左右の重さのつり合いをとる。
+   目安の板は、上に写真と名前、真ん中に3本の目盛り、いちばん下に商品ページへのリンク */
+@media (min-width: 900px) {
+  .scent-map { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: stretch; }
+  .scent-map__field { max-width: none; }
+  .scent-map__detail { max-width: none; display: flex; flex-direction: column; gap: 1.2rem; padding: 1.8rem 1.8rem 1.6rem; border-radius: 24px; }
+  .scent-map__d-photo { width: 88px; height: 88px; }
+  .scent-map__d-name { font-size: var(--fs-xl); }
+  .scent-map__bars { gap: 0.9em; }
+  .scent-map__bars li { font-size: var(--fs-sm); }
+  .scent-map__bar { height: 8px; border-radius: 4px; }
+  .scent-map__d-body { flex: 1; display: flex; flex-direction: column; gap: 1.2rem; }
+  .scent-map__d-foot { margin-top: auto; }
+}
+.scent-map__field { position: relative; aspect-ratio: 5 / 4; max-width: 560px; width: 100%; margin-inline: auto; border-radius: 24px;
+  background:
+    linear-gradient(var(--color-line-soft), var(--color-line-soft)) center / 1px 100% no-repeat,
+    linear-gradient(var(--color-line-soft), var(--color-line-soft)) center / 100% 1px no-repeat,
+    radial-gradient(ellipse at 30% 30%, color-mix(in srgb, var(--color-white) 90%, transparent), transparent 70%),
+    var(--color-white); }
+.scent-map__axis { position: absolute; font-size: 0.6875rem; letter-spacing: 0.12em; color: var(--color-text-soft); white-space: nowrap; }
+.scent-map__axis--top { top: 0.6rem; left: 50%; translate: -50% 0; }
+.scent-map__axis--bottom { bottom: 0.6rem; left: 50%; translate: -50% 0; }
+.scent-map__axis--left { left: 0.5rem; top: 50%; translate: 0 -50%; writing-mode: vertical-rl; }
+.scent-map__axis--right { right: 0.5rem; top: 50%; translate: 0 -50%; writing-mode: vertical-rl; }
+.scent-map__points { position: absolute; inset: 22% 17% 22%;   /* 四方の軸の言葉と、端の丸・名前が重ならない広さ */ margin: 0; padding: 0; list-style: none; }
+/* 丸の真ん中を、その香りの位置に置く。translate(-50%) を使うと、スマホで半端な位置になって文字がにじむため、
+   丸の大きさ（--d）を決まった px にして、margin で半分ずらす */
+.scent-map__points { --d: 52px; }
+@media (min-width: 640px) { .scent-map__points { --d: 64px; } }
+.scent-map__points li { position: absolute; left: calc(var(--x) * 100%); top: calc((1 - var(--y)) * 100%); width: 120px; margin: calc(var(--d) / -2) 0 0 -60px; }
+.scent-map__points li.is-label-top { margin-top: calc(var(--d) / -2 - 1.25em); }
+.scent-map__points li.is-label-top .scent-map__name { order: -1; }   /* 名前を丸の上に（すぐ下に別の丸があるとき） */
+.scent-map__point { display: grid; justify-items: center; width: 100%; gap: 0.25em; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.scent-map__photo { position: relative; display: block; width: var(--d); aspect-ratio: 1; border-radius: 50%; padding: 2px; border: 2px solid var(--scent-color); background: var(--color-white); transition: scale 0.5s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.5s var(--ease-soft); }
+.scent-map__photo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.scent-map__name { font-family: var(--font-accent); font-style: italic; font-size: var(--fs-xs); line-height: 1.2; white-space: nowrap; color: var(--color-text); }
+.scent-map__point[aria-pressed="true"] .scent-map__photo { scale: 1.14; box-shadow: 0 0 0 5px color-mix(in srgb, var(--scent-color) 28%, transparent), 0 8px 18px color-mix(in srgb, var(--scent-color) 35%, transparent); }
+/* 選んだ香りの名前：太字にすると（読み込んでいない太さを機械的に作るため）にじむので、色と下線で示す */
+.scent-map__point[aria-pressed="true"] .scent-map__name { color: var(--color-button); text-decoration: underline; text-decoration-color: var(--scent-color); text-underline-offset: 0.3em; }
+.scent-map__point:focus-visible { outline: 2px solid var(--color-button); outline-offset: 4px; border-radius: 8px; }
+@media (hover: hover) { .scent-map__point:hover .scent-map__photo { scale: 1.1; } }
+/* 図が画面に入ると、丸がしずくのように順に落ちてくる（.reveal.is-visible） */
+.reveal .scent-map__points li { opacity: 0; }
+.reveal.is-visible .scent-map__points li { animation: scent-map-drop 0.8s cubic-bezier(0.34, 1.5, 0.64, 1) both; animation-delay: calc(0.2s + var(--i) * 0.12s); }
+@keyframes scent-map-drop { 0% { opacity: 0; transform: translateY(-24px) scale(0.6, 0.8); } 60% { opacity: 1; transform: translateY(0) scale(1.06, 0.94); } 100% { opacity: 1; transform: none; } }
+/* 図の下の詳しい目安 */
+.scent-map__detail { display: grid; align-content: start; gap: 0.4em; max-width: 560px; width: 100%; margin-inline: auto; padding: 1.1rem 1.2rem 1.2rem; border-top: 3px solid var(--scent-color);   /* 香りの色の線は上の1本だけ */ border-radius: var(--radius-card); background: var(--color-white); }
+/* 説明のカードの下半分：香りの写真をぼかして敷き、上へ向かって白に溶かす（product.js の scene）。
+   写真はあらかじめぼかして小さくしたもの（assets/images/moods/blur/）なので、ブラウザでぼかす処理はしない */
+.scent-map__detail { position: relative; overflow: hidden; isolation: isolate; }
+.scent-map__d-bgs { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.scent-map__d-bgs > span { position: absolute; inset: 30% 0 0; background: center / cover no-repeat; opacity: 0; transition: opacity 0.9s var(--ease-soft); }
+.scent-map__d-bgs > span.is-on { opacity: 1; }
+.scent-map__d-bgs::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--color-white) 0 40%, color-mix(in srgb, var(--color-white) 70%, transparent) 62%, color-mix(in srgb, var(--color-white) 15%, transparent) 100%); }
+.scent-map__d-body { display: grid; gap: 0.4em; }
+/* 写真の上に浮かべる素材の札と、商品ページへのリンク */
+.scent-map__d-foot { display: grid; gap: 0.7rem; margin-top: 0.6rem; padding-top: 2.2rem; }
+.scent-map__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.scent-map__chips li { padding: 0.3em 0.9em; border-radius: 999px; font-size: var(--fs-xs); letter-spacing: 0.06em; color: var(--color-text); background: color-mix(in srgb, var(--color-white) 78%, transparent); border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 2px 8px rgba(61, 58, 54, 0.08); }
+.scent-map__d-more .text-link { padding: 0.35em 0.9em; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-white) 82%, transparent); text-decoration: underline; text-underline-offset: 0.3em; }
+/* 説明の頭：選んだ香りの丸い写真と、名前・素材 */
+.scent-map__d-head { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; align-items: center; }
+.scent-map__d-text { display: grid; gap: 0.2em; min-width: 0; }
+.scent-map__d-photo { display: block; flex: none; width: 52px; height: 52px; border-radius: 50%; padding: 2px; border: 2px solid var(--scent-color); background: var(--color-white); overflow: hidden; }
+.scent-map__d-photo img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+/* 切り替えたとき、文字は動かさずにそのまま出す（濃さや位置を動かすと、スマホで文字がにじんで見えるため）。
+   代わりに、3本の目盛りが左から順に伸びる（説明が初めて画面に入ったときと、香りを切り替えたとき。transform だけを動かすので軽い） */
+.scent-map__detail.is-swap .scent-map__bar > span { animation: scent-map-bar 0.9s cubic-bezier(0.22, 1.2, 0.36, 1) both; animation-delay: calc(0.05s + var(--n, 0) * 0.1s); }
+@keyframes scent-map-bar { from { transform: scaleX(0); } }
+.scent-map__d-name { display: block; font-family: var(--font-accent); font-style: italic; font-size: var(--fs-lg); color: var(--color-button); }
+.scent-map__d-notes { display: block; font-size: var(--fs-xs); color: var(--color-text-soft); }
+.scent-map__bars { display: grid; gap: 0.45em; margin: 0.4em 0 0; padding: 0; list-style: none; }
+.scent-map__bars li { display: grid; grid-template-columns: 5.5em 1fr; align-items: center; font-size: var(--fs-xs); }
+.scent-map__bar { position: relative; height: 6px; border-radius: 3px; background: var(--color-line-soft); overflow: hidden; }
+.scent-map__bar > span { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) / 5 * 100%); border-radius: inherit; background: var(--scent-color); transform-origin: left center; }
+.scent-map__d-more { margin-top: 0.4em; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal .scent-map__points li { opacity: 1; animation: none !important; }
+  .scent-map__detail.is-swap .scent-map__bar > span { animation: none; }
+  .scent-map__d-bgs > span { transition: none; }
+  .scent-map__photo { transition: none; }
+}
+
+/* トップの「5日間の香りめぐりを見る」から来たとき、見出しがヘッダーに隠れないように */
+#tour { scroll-margin-top: var(--header-height); }

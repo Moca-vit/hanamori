@@ -17,6 +17,55 @@
 }
 .button:hover { background: var(--color-accent-hover); }
 .button:active { transform: scale(0.98); }
+
+/* 塗りボタン：ぷくぷくシールのような艶のある見た目
+   - 白いふち（シールの縁）で、緑の写真やフッターの上でも輪郭が埋もれない
+   - 上から下へ明るい緑 → 濃い緑のグラデーション、下側の内側の影で、ぷっくりした厚みを出す
+   - 上半分に艶のハイライト（::before）
+   - 乗せるとふくらみ、押すとへこむ */
+.button:not(.button--ghost) {
+  background: linear-gradient(180deg, var(--color-moss-light) 0%, var(--color-accent) 55%, var(--color-moss-deep) 100%);
+  text-shadow: 0 1px 1px rgba(30, 36, 20, 0.35);
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 3px color-mix(in srgb, var(--color-moss-deep) 25%, transparent),
+    0 8px 18px color-mix(in srgb, var(--color-moss-deep) 35%, transparent),
+    inset 0 -5px 10px rgba(30, 36, 20, 0.28),
+    inset 0 2px 2px rgba(255, 253, 249, 0.35);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s var(--ease-soft), filter 0.35s var(--ease-soft);
+}
+.button:not(.button--ghost)::before {
+  content: "";
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 3px;
+  height: 46%;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.55), rgba(255, 253, 249, 0.04));
+  pointer-events: none;
+}
+.button:not(.button--ghost):hover {
+  background: linear-gradient(180deg, var(--color-moss-light) 0%, var(--color-accent) 55%, var(--color-moss-deep) 100%);
+  filter: brightness(1.06) saturate(1.05);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 3px color-mix(in srgb, var(--color-moss-deep) 25%, transparent),
+    0 14px 26px color-mix(in srgb, var(--color-moss-deep) 38%, transparent),
+    inset 0 -5px 10px rgba(30, 36, 20, 0.28),
+    inset 0 2px 2px rgba(255, 253, 249, 0.4);
+}
+.button:not(.button--ghost):active {
+  transform: translateY(1px) scale(0.97);
+  filter: brightness(0.97);
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 3px color-mix(in srgb, var(--color-moss-deep) 25%, transparent),
+    0 3px 8px color-mix(in srgb, var(--color-moss-deep) 30%, transparent),
+    inset 0 3px 8px rgba(30, 36, 20, 0.35);
+}
 .button[disabled] { opacity: 0.5; pointer-events: none; }
 
 /* 枠線ボタンは2番目の選択肢。写真の上でも文字が読めるよう、半透明のアイボリーを敷く */
@@ -26,7 +75,7 @@
   color: var(--color-button);
   border: 1px solid var(--color-button);
 }
-/* どのボタンも、マウスを乗せると「自分の色が少し深まる」だけ。強い色は購入ボタン（テラコッタ）に任せる */
+/* どのボタンも、マウスを乗せると「自分の色が少し深まる」だけ。強い色は購入ボタン（モスグリーン）に任せる */
 /* 背景と一緒に文字と枠線も一段深めて、淡いセージの上でも読みやすく（コントラスト 5.2:1） */
 .button--ghost:hover {
   background: var(--color-main-light);
@@ -36,7 +85,7 @@
 .button--block { display: flex; width: 100%; }
 
 /* ボタンのルール（全ページ共通）
-   - 塗り（.button）     ：そのページの主役の行動（購入・送信など）。色はテラコッタ1色だけ
+   - 塗り（.button）     ：そのページの主役の行動（購入・送信など）。色はモスグリーン1色で、艶のあるシールのような見た目（上の .button:not(.button--ghost)）
    - 枠線（.button--ghost）：それ以外の行動
    - 文字リンク（.text-link）：「詳しく見る」などの補足の移動
    注文ボタン（.button--order）は塗りボタンを大きくしたもの。色は同じで、大きさと影で主役にする */
@@ -44,17 +93,9 @@
   min-height: 76px;
   min-width: min(100%, 340px);
   padding: 1.1em 3.6em;
-  background: var(--color-accent);
   font-size: var(--fs-lg);
   line-height: 1.4;
   letter-spacing: 0.2em;
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--color-accent) 32%, transparent);
-  transition: background-color 0.4s var(--ease-soft), transform 0.4s var(--ease-soft), box-shadow 0.4s var(--ease-soft);
-}
-.button--order:hover {
-  background: var(--color-accent-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 22px 40px color-mix(in srgb, var(--color-accent) 38%, transparent);
 }
 /* 価格は2行目に小さく（「今夜の香りを試す →」／「（1包 ¥330）」） */
 .button--order { flex-wrap: wrap; row-gap: 0.1em; }
@@ -76,7 +117,7 @@
   .button--order { min-height: 88px; min-width: 420px; padding: 0.8em 3em; font-size: var(--fs-xl); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .button--order:hover { transform: none; }
+  .button:not(.button--ghost):hover, .button:not(.button--ghost):active { transform: none; }
 }
 .button--small { min-height: 40px; padding: 0.5em 1.4em; font-size: var(--fs-xs); }
 

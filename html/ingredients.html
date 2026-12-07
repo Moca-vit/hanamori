@@ -20,22 +20,26 @@
   <!-- 日本語フォントは先に読み始める（サイト内に置いた軽いフォント。css/base/fonts.css） -->
   <link rel="preload" href="../assets/fonts/shippori-mincho-500.woff2?v=2026111709" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/zen-kaku-gothic-new-400.woff2?v=2026111709" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/style.css?v=2026112301">
-  <script src="../js/data/site.js?v=2026112301" defer></script>
-  <script src="../js/data/products.js?v=2026112301" defer></script>
-  <script src="../js/modules/utils.js?v=2026112301" defer></script>
-  <script src="../js/modules/header.js?v=2026112301" defer></script>
-  <script src="../js/modules/product.js?v=2026112301" defer></script>
-  <script src="../js/modules/cart.js?v=2026112301" defer></script>
-  <script src="../js/modules/marquee.js?v=2026112301" defer></script>
-  <script src="../js/modules/form.js?v=2026112301" defer></script>
-  <script src="../js/modules/sparkle.js?v=2026112301" defer></script>
-  <script src="../js/modules/animation.js?v=2026112301" defer></script>
-  <script src="../js/main.js?v=2026112301" defer></script>
+  <link rel="stylesheet" href="../css/style.css?v=2026120638">
+  <link rel="stylesheet" href="../css/pages/ingredients.css?v=2026120638">
+  <script src="../js/data/site.js?v=2026120638" defer></script>
+  <script src="../js/data/products.js?v=2026120638" defer></script>
+  <script src="../js/modules/utils.js?v=2026120638" defer></script>
+  <script src="../js/modules/header.js?v=2026120638" defer></script>
+  <script src="../js/modules/product.js?v=2026120638" defer></script>
+  <script src="../js/modules/cart.js?v=2026120638" defer></script>
+  <script src="../js/modules/marquee.js?v=2026120638" defer></script>
+  <script src="../js/modules/form.js?v=2026120638" defer></script>
+  <script src="../js/modules/sparkle.js?v=2026120638" defer></script>
+  <script src="../js/modules/animation.js?v=2026120638" defer></script>
+  <script src="../js/modules/ingredients.js?v=2026120638" defer></script>
+  <script src="../js/main.js?v=2026120638" defer></script>
 </head>
 <body data-root="../">
   <a class="visually-hidden" href="#main">本文へ移動</a>
-  <div data-include="header"></div>
+  <!-- header:start（tools/partials.js で書き込み。直接編集しない） -->
+  <header class="site-header"><div class="site-header__inner"><a class="site-header__logo" href="../index.html" aria-label="HANAMORI トップへ">HANAMORI<small>花と森のバスケア</small></a><nav class="site-nav" aria-label="メインメニュー"><ul class="site-nav__list" role="list"><li><a href="../html/concept.html"><span class="sparkle" data-sparkle>ブランドについて</span></a></li><li><a href="../html/how-to.html"><span class="sparkle" data-sparkle>バスタイムの過ごし方</span></a></li><li><a href="../html/ingredients.html" aria-current="page"><span class="sparkle" data-sparkle>成分とこだわり</span></a></li><li><a href="../html/products/index.html"><span class="sparkle" data-sparkle>商品一覧</span></a></li><li><a href="../html/faq.html"><span class="sparkle" data-sparkle>よくある質問</span></a></li><li><a href="../html/products/trial-set.html"><span class="sparkle" data-sparkle>お試しセット</span></a></li></ul></nav><div class="site-header__tools"><a class="icon-button" href="../html/cart.html" aria-label="カートを見る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 7h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="cart-count" data-cart-count data-count="0">0</span></a><button class="icon-button menu-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="drawer"><span></span></button></div></div></header><div class="drawer" id="drawer" aria-hidden="true"><ul class="drawer__list" role="list"><li><a href="../html/concept.html"><span class="en">About</span>ブランドについて</a></li><li><a href="../html/how-to.html"><span class="en">Ritual</span>バスタイムの過ごし方</a></li><li><a href="../html/ingredients.html" aria-current="page"><span class="en">Ingredients</span>成分とこだわり</a></li><li><a href="../html/products/index.html"><span class="en">Products</span>商品一覧</a></li><li><a href="../html/faq.html"><span class="en">FAQ</span>よくある質問</a></li><li><a href="../html/products/trial-set.html"><span class="en">Trial Set</span>お試しセット</a></li><li><a href="../html/contact.html"><span class="en">Contact</span>お問い合わせ</a></li></ul><div class="sns-links"><a href="https://www.instagram.com/hanamori_official_demo/" target="_blank" rel="noopener" aria-label="Instagram（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg></a><a href="https://x.com/hanamori_demo" target="_blank" rel="noopener" aria-label="X（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a></div></div>
+  <!-- header:end -->
   <section class="page-hero">
     <div class="light-particles" data-particles="10" aria-hidden="true"></div>
     <span class="en">Ingredients</span>
@@ -44,26 +48,86 @@
     <nav aria-label="パンくずリスト"><ol class="breadcrumb" role="list"><li><a href="../index.html">トップ</a></li><li aria-current="page">成分とこだわり</li></ol></nav>
   </section>
   <main id="main">
-    <section class="section">
-      <div class="container container--narrow prose reveal">
-        <h2>薬用入浴剤の有効成分</h2>
-        <p>HANAMORI の薬用入浴剤は、温泉成分としても知られる炭酸水素ナトリウムと乾燥硫酸ナトリウムを有効成分とした医薬部外品です。お湯に溶けると温浴効果を高め、血行を促進します。</p>
-        <h3>効能効果</h3>
-        <p>疲労回復、肩のこり、腰痛、冷え症、産前産後の冷え症、神経痛、リウマチ、うちみ、くじき、痔、荒れ性、あせも、しっしん、にきび、しもやけ、ひび、あかぎれ</p>
-        <h2>香りについて</h2>
-        <p>5つの香りは、花や木、柑橘から採れる精油を組み合わせています。シャンプー・トリートメント・入浴剤で同じ香りを使っているので、重ねて使うと香りがやわらかく長続きします。</p>
-        <h2>シャンプー・トリートメントについて</h2>
-        <p>シャンプーとトリートメントは化粧品です。植物由来の保湿成分を配合し、髪と頭皮をすこやかに保ち、髪にうるおいを与えます。</p>
-        <h2>使用上の注意</h2>
-        <ul>
-          <li>肌に異常が生じていないかよく注意して使用してください。</li>
-          <li>肌に合わないときは使用を中止し、皮ふ科専門医等へご相談ください。</li>
-          <li>入浴剤は飲用しないでください。乳幼児の手の届かないところに保管してください。</li>
-        </ul>
-        <p class="note">※本サイトはポートフォリオ用の架空ブランドです。成分・効能効果は一般的な薬用入浴剤の表示例です。</p>
+    <!-- 成分とこだわり：1包がお湯に溶けて、香りが立ち、湯上がりへ向かう流れに沿って、成分を写真とともに読む（ingredients.js・ingredients.css）。
+         1つの情報は1か所に、1つの部品には1つの役割だけ：
+         - スクロール＝読み進める（PC は左の写真が章に合わせて切り替わる。スマホはヘッダーの下の細い線で進み具合を示す）
+         - 右端の香りのしずく＝香りを選ぶ（香りの章を読んでいる間だけ浮かぶ）。押すと、本がその香りのページへふわっとめくれる
+         - 香りの章の「本」＝香りの内容を見せる。1ページに1つの香り（指で横に払う・左右の矢印キーでもめくれる）
+         - 右下のお試しボタン＝お試しへ（いつもどおり）
+         効能効果と使用上の注意は、押さなくても読めるように置く（医薬部外品の表示） -->
+    <div class="ing" data-ingredients>
+      <div class="ing-stage" aria-hidden="true">
+        <img data-shot="0" src="../assets/images/top/ritual-01-dissolve.jpg" alt="" width="612" height="612" decoding="async" class="is-on">
+        <img data-shot="1" src="../assets/images/top/ritual-02-soak.jpg" alt="" width="615" height="617" loading="lazy" decoding="async">
+        <img data-shot="2" src="../assets/images/story/botanical-tone.webp" alt="" width="560" height="560" loading="lazy" decoding="async">
+        <img data-shot="3" src="../assets/images/top/ritual-03-after-bath.jpg" alt="" width="609" height="615" loading="lazy" decoding="async">
+        <img data-shot="4" src="../assets/images/top/reasons-pouch.webp" alt="" width="727" height="1024" loading="lazy" decoding="async">
+        <div class="ing-progress"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
-    </section>
+      <div class="ing-body">
+        <section class="ing-ch" data-shot="0" aria-labelledby="ing-active">
+          <figure class="ing-inline"><img src="../assets/images/top/ritual-01-dissolve.jpg" alt="湯船に入浴剤を注ぐ手元" width="612" height="612" decoding="async"></figure>
+          <span class="ing-en">01 Active Ingredients</span>
+          <h2 id="ing-active">お湯に溶ける、2つの有効成分</h2>
+          <p>HANAMORI の薬用入浴剤は、温泉成分としても知られる炭酸水素ナトリウムと乾燥硫酸ナトリウムを有効成分とした医薬部外品です。お湯に溶けると温浴効果を高め、血行を促進します。</p>
+        </section>
+        <section class="ing-ch" data-shot="1" aria-labelledby="ing-efficacy">
+          <figure class="ing-inline"><img src="../assets/images/top/ritual-02-soak.jpg" alt="湯気の立つ湯船に肩までつかる後ろ姿" width="615" height="617" loading="lazy" decoding="async"></figure>
+          <span class="ing-en">02 Efficacy</span>
+          <h2 id="ing-efficacy">効能効果</h2>
+          <ul class="ing-chips" data-effects></ul>
+        </section>
+        <!-- 香りの章：写真は本のページにあるので、章の写真は置かない（同じ情報を1か所に） -->
+        <section class="ing-ch ing-ch--aroma" data-shot="2" aria-labelledby="ing-aroma">
+          <span class="ing-en">03 Aroma</span>
+          <h2 id="ing-aroma">5夜の、香りの本</h2>
+          <p>5つの香りは、花や木、柑橘から採れる精油を組み合わせています。シャンプー・トリートメント・入浴剤で同じ香りを使っているので、重ねて使うと香りがやわらかく長続きします。</p>
+          <div class="ing-book" data-book>
+            <div class="ing-pages" data-pages tabindex="0" aria-roledescription="香りの本" aria-label="5つの香り（左右の矢印キーでめくれます）"></div>
+            <p class="visually-hidden" aria-live="polite" data-book-status></p>
+          </div>
+        </section>
+        <section class="ing-ch" data-shot="3" aria-labelledby="ing-hair">
+          <figure class="ing-inline"><img src="../assets/images/top/ritual-03-after-bath.jpg" alt="湯上がりに髪をタオルで包む後ろ姿" width="609" height="615" loading="lazy" decoding="async"></figure>
+          <span class="ing-en">04 Hair Care</span>
+          <h2 id="ing-hair">湯上がりまで、同じ香りで</h2>
+          <p>シャンプーとトリートメントは化粧品です。植物由来の保湿成分を配合し、髪と頭皮をすこやかに保ち、髪にうるおいを与えます。</p>
+        </section>
+        <section class="ing-ch" data-shot="4" aria-labelledby="ing-care">
+          <figure class="ing-inline"><img src="../assets/images/top/reasons-pouch.webp" alt="白いタオルの上に立てた薬用入浴剤の袋と、ローズマリーの枝" width="727" height="1024" loading="lazy" decoding="async"></figure>
+          <span class="ing-en">05 Care</span>
+          <h2 id="ing-care">使用上の注意</h2>
+          <ul class="ing-care">
+            <li>肌に異常が生じていないかよく注意して使用してください。</li>
+            <li>肌に合わないときは使用を中止し、皮ふ科専門医等へご相談ください。</li>
+            <li>入浴剤は飲用しないでください。乳幼児の手の届かないところに保管してください。</li>
+          </ul>
+          <p class="note">※本サイトはポートフォリオ用の架空ブランドです。成分・効能効果は一般的な薬用入浴剤の表示例です。</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- ページ末尾の決め手：ベージュの帯の中にモスグリーンのボタン -->
   </main>
-  <div data-include="footer"></div>
+  <!-- 右端の香りのしずく：香りの章を読んでいる間だけ浮かぶ。押すと、本がその香りのページへふわっとめくれる（ingredients.js） -->
+  <nav class="ing-rail" aria-label="香りを選ぶ" data-rail></nav>
+  <!-- 右下に浮かぶお試しボタン（スマホ・PC 共通。misc.css の .float-cta、product.js の trialBar） -->
+  <a class="float-cta" href="products/trial-set.html" data-trial-bar>
+    <span class="visually-hidden">5つの香りのお試しセット 5包 <span data-price-of="trial5">¥1,500</span>（税込・送料無料）を見る</span>
+    <span class="float-cta__text" aria-hidden="true">
+      <span class="float-cta__label">5つの香りを試す</span>
+      <span class="float-cta__price"><span data-price-of="trial5">¥1,500</span>・送料無料</span>
+    </span>
+    <span class="float-cta__drop" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.5C9 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-3-7-6-11.5z" fill="currentColor" opacity=".9"/><path d="M9.2 14.5a2.9 2.9 0 0 0 2.4 2.8" class="float-cta__shine" fill="none" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <span class="float-cta__mini">お試し</span>
+    </span>
+  </a>
+  <!-- next:start（tools/partials.js で書き込み。直接編集しない） -->
+  <nav class="next-read reveal" aria-label="次に読むページ"><a class="next-read__link" href="../html/products/index.html"><span class="next-read__media"><img src="../assets/images/moods/flower-field-tone.webp" alt="" width="600" height="750" loading="lazy" decoding="async"></span><span class="next-read__card"><span class="next-read__step"><span class="next-read__label">Next</span><span class="next-read__dots" aria-hidden="true"><i class="is-done"></i><i class="is-done"></i><i class="is-done"></i><i class="is-next"></i><i></i><i></i></span><span class="next-read__count" aria-hidden="true">4 / 6</span><span class="visually-hidden">（全6ページ中4ページ目）</span></span><span class="next-read__en">Products</span><span class="next-read__title">商品一覧</span><span class="next-read__lead">5つの香りと、入浴剤・ヘアケアの組み合わせ。</span></span><span class="next-read__arrow" aria-hidden="true"></span></a></nav>
+  <!-- next:end -->
+  <!-- footer:start（tools/partials.js で書き込み。直接編集しない） -->
+  <footer class="site-footer"><div class="site-footer__inner"><div><p class="site-footer__logo">HANAMORI</p><p class="site-footer__lead">1日の終わりに、花と森の香りを。</p><div style="margin-top:1.5rem"><div class="sns-links"><a href="https://www.instagram.com/hanamori_official_demo/" target="_blank" rel="noopener" aria-label="Instagram（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor" stroke="none"/></svg></a><a href="https://x.com/hanamori_demo" target="_blank" rel="noopener" aria-label="X（新しいタブで開く）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a></div></div></div><nav aria-label="フッターメニュー"><ul class="site-footer__nav" role="list"><li><a href="../index.html">トップ</a></li><li><a href="../html/concept.html">ブランドについて</a></li><li><a href="../html/how-to.html">バスタイムの過ごし方</a></li><li><a href="../html/ingredients.html">成分とこだわり</a></li><li><a href="../html/products/index.html">商品一覧</a></li><li><a href="../html/faq.html">よくある質問</a></li><li><a href="../html/products/trial-set.html">お試しセット</a></li><li><a href="../html/contact.html">お問い合わせ</a></li><li><a href="../html/company.html">会社概要</a></li><li><a href="../html/legal.html">特定商取引法に基づく表記</a></li><li><a href="../html/privacy.html">プライバシーポリシー</a></li><li><a href="../html/terms.html">利用規約</a></li></ul></nav></div><p class="site-footer__top"><a href="#">ページの先頭へ<span aria-hidden="true">↑</span></a></p><p class="site-footer__bottom">このサイトはポートフォリオ用に制作した架空ブランドのデモサイトです。実在の商品・販売はありません。<br>&copy; HANAMORI (Portfolio Demo)</p></footer>
+  <!-- footer:end -->
 </body>
 </html>
