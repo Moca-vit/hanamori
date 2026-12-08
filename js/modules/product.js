@@ -137,7 +137,7 @@
       // 香りの商品ページでは、いま見ている香りを除いて「ほかの香り」だけを並べる
       const list = P.series.filter(function (s) { return s.id !== document.body.dataset.series; });
       // data-pick="true"（トップ）：カードを押してもページを移らず、「今夜の香り」として選ぶ。選んだ香りは下の欄まで引き継ぐ（pickScent）。
-      // 香りのページへは、カードの中の小さなリンク（.mood-card__go）から行ける
+      // 香りのページへのリンク（.mood-card__go）は、選んだカードにだけ出す（.mood-card__next。選ぶ → 詳しく見る の順にして、押し間違えを防ぐ）
       const pick = box.dataset.pick === "true";
       box.innerHTML = '<ul class="mood-list" role="list" style="--count:' + list.length + '">' + list.map(function (s, i) {
         const open = pick
@@ -146,7 +146,7 @@
             '<span class="mood-card__picked" aria-hidden="true">今夜の香り</span>'
           : '<a class="mood-card" href="' + u.path(s.url) + '" style="--scent-color:' + s.color + '" data-bg="' + u.path(s.moodImage) + '">';
         const go = pick
-          ? '<a class="mood-card__go" href="' + u.path(s.url) + '">香りのページへ →</a>'
+          ? '<span class="mood-card__next"><span class="mood-card__next-inner"><a class="mood-card__go" href="' + u.path(s.url) + '">この香りのページへ →</a></span></span>'
           : '<span class="mood-card__go" aria-hidden="true">この香りを見る →</span>';
         return (
           '<li class="mood-list__item reveal" data-delay="' + (i % 4) + '">' +

@@ -600,7 +600,7 @@ ul.mood-list {   /* reset.css の ul[role="list"] { padding: 0 } より強くす
   .mood-card:hover .mood-card__name { animation-delay: 0.1s; }
   .mood-card:hover .mood-card__desc { animation-delay: 0.2s; }
   .mood-card:hover .mood-card__notes { animation-delay: 0.3s; }
-  .mood-card:hover .mood-card__go { animation-delay: 0.4s; }
+  .mood-card:hover .mood-card__go, .mood-card:hover .mood-card__next { animation-delay: 0.4s; }
   .mood-card:hover .mood-card__media img,
   .mood-card:focus-within .mood-card__media img { transform: scale(1.06); }
 }
@@ -659,7 +659,7 @@ ul.mood-list {   /* reset.css の ul[role="list"] { padding: 0 } より強くす
   .mood-card.is-awake .mood-card__name { animation-delay: 0.15s; }
   .mood-card.is-awake .mood-card__desc { animation-delay: 0.3s; }
   .mood-card.is-awake .mood-card__notes { animation-delay: 0.42s; }
-  .mood-card.is-awake .mood-card__go { animation-delay: 0.54s; }
+  .mood-card.is-awake .mood-card__go, .mood-card.is-awake .mood-card__next { animation-delay: 0.54s; }
   /* 押したとき：水面に指が触れたように、少し沈む */
   .mood-card:active { transform: scale(0.985); transition: transform 0.2s var(--ease-soft); }
 }
@@ -1326,18 +1326,47 @@ ol.promise { display: grid; gap: var(--space-xl); max-width: 980px; margin-inlin
 .ritual-steps__en { font-family: var(--font-accent); font-style: italic; font-weight: 400; font-size: var(--fs-sm); letter-spacing: 0.2em; color: var(--color-button); }
 
 /* ---- 今夜の香りを選ぶ（トップの「今夜はどんな気分？」。product.js の renderScents の data-pick・pickScent） ----
-   カード全体を覆う透明なボタンで選び、カードの中の「香りのページへ」だけはリンクとして上に重ねる */
+   カード全体を覆う透明なボタンで選ぶ。「◯◯ のページへ」のリンクは、選んだカードにだけ現れる（ボタンより上に重ねる） */
 .mood-card--pick { position: relative; cursor: pointer; }
 .mood-card__hit { position: absolute; inset: 0; z-index: 3; width: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mood-card__hit:focus-visible { outline: 2px solid var(--color-button); outline-offset: 3px; }
-.mood-card--pick .mood-card__go { position: relative; z-index: 4; align-self: flex-start; text-decoration: underline; text-underline-offset: 0.3em; }
+/* 本文の層ごとボタンより上に置き、リンク以外は押しても下のボタンに届くようにする
+   （PC では本文がすりガラスの板として一つの層になるため、リンクだけ z-index を上げてもボタンの下に隠れてしまう） */
+.mood-card--pick .mood-card__body { position: relative; z-index: 4; pointer-events: none; }
+.mood-card--pick .mood-card__go { pointer-events: auto; }
+/* リンクの入れ物：選ぶまでは出さず（Tab でも止まらない）、選ぶと下に少し広がって現れる */
+.mood-card__next { display: none; }
+.mood-card.is-picked .mood-card__next { display: block; }
+.mood-card.is-picked .mood-card__next-inner { display: block; overflow: hidden; animation: mood-next-open 0.5s var(--ease-soft) both; }
+@keyframes mood-next-open { from { max-height: 0; opacity: 0; } to { max-height: 4em; opacity: 1; } }
+/* 名前はすぐ上にあるので、リンクの文字には入れない（短くして、幅の狭い PC のカードでも1行に収める） */
+.mood-card--pick .mood-card__go { display: block; width: fit-content; margin-top: 0; padding-block: 0.9em; line-height: 1.4; white-space: nowrap; text-decoration: underline; text-underline-offset: 0.3em; }
+/* PC：選んだカードは、カーソルを外しても説明の板を開いたままにする */
+@media (min-width: 960px) and (hover: hover) {
+  .mood-card--pick .mood-card__body { position: absolute; }
+  .mood-card--pick .mood-card__go { padding-block: 0.4em 0; }   /* カーソル操作なので、指で押すための上下の余白はいらない */
+  .mood-card.is-picked .mood-card__label { opacity: 0; }
+  .mood-card.is-picked .mood-card__body { opacity: 1; }
+  .mood-card.is-picked .mood-card__body > :not(.mood-card__more),
+  .mood-card.is-picked .mood-card__more-inner > * { animation: mood-surface 1.3s var(--ease-soft) both; }
+}
+/* 幅の狭い PC（960〜1199px）：カードが低く、選んだときの本文とリンクが収まらないので、写真を少し縦長にする */
+@media (min-width: 960px) and (max-width: 1199px) and (hover: hover) {
+  .mood-card--pick .mood-card__media { aspect-ratio: 3 / 4.8; }
+  .mood-card--pick .mood-card__body { padding-block: var(--space-sm); }
+}
+@media (min-width: 960px) and (max-width: 1099px) and (hover: hover) {
+  .mood-card--pick .mood-card__media { aspect-ratio: 3 / 5.2; }
+}
 /* 選んだカード：香りの色の輪と、「今夜の香り」の札 */
 .mood-card__picked { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 4; padding: 0.25em 0.8em; border-radius: 999px; font-size: var(--fs-xs); letter-spacing: 0.1em; color: var(--color-white); background: var(--color-button); opacity: 0; translate: 0 -4px; transition: opacity 0.4s var(--ease-soft), translate 0.5s cubic-bezier(0.34, 1.5, 0.64, 1); pointer-events: none; }
 .mood-card.is-picked { box-shadow: 0 0 0 2px var(--scent-color), 0 0 0 7px color-mix(in srgb, var(--scent-color) 25%, transparent), 0 12px 28px color-mix(in srgb, var(--scent-color) 30%, transparent); }
 .mood-card.is-picked .mood-card__picked { opacity: 1; translate: 0 0; }
+/* スマホ：右上だと気分の一言に重なるので、写真の上の空いている左上に置く */
+@media not all and (min-width: 960px) and (hover: hover) { .mood-card__picked { right: auto; left: 0.6rem; } }
 /* 「5つの夜」：選んだ香りの一文と、選んだ丸の印 */
 .trial-pick { margin: 0 0 var(--space-md); text-align: center; font-family: var(--font-heading); font-size: var(--fs-lg); letter-spacing: 0.08em; color: var(--color-button); }
 .trial-pick span { padding-bottom: 0.15em; border-bottom: 1px solid var(--scent-color, var(--color-gold)); }
 .trial-nights__item.is-picked .trial-nights__media { box-shadow: 0 0 0 5px color-mix(in srgb, var(--scent-color) 30%, transparent), 0 10px 22px color-mix(in srgb, var(--scent-color) 40%, transparent); }
 .trial-nights__item.is-picked .trial-nights__name { color: var(--color-button); text-decoration: underline; text-decoration-color: var(--scent-color); text-underline-offset: 0.3em; }
-@media (prefers-reduced-motion: reduce) { .mood-card__picked { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mood-card__picked { transition: none; } .mood-card.is-picked .mood-card__next-inner { animation: none; } }
